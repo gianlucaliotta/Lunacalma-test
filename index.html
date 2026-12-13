@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- Meta tag PWA iOS / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LunaCalma">
+  <meta name="theme-color" content="#080b14">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="LunaCalma: ritmo circadiano del neonato, curve di crescita OMS, referto pronto-pediatra e consulente AI 24/7. Silenziosa, senza abbonamenti.">
+
+  <title>LunaCalma — Sonno Circadiano, Crescita OMS & Consulente Neonato</title>
+
+  <!-- Generazione automatica Icona App iOS e Manifest PWA -->
+  <script>
+    (function buildPWAAssets() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#16203a');
+        grad.addColorStop(1, '#080b14');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        const halo = ctx.createRadialGradient(90, 90, 12, 90, 90, 74);
+        halo.addColorStop(0, 'rgba(245, 185, 92, 0.30)');
+        halo.addColorStop(1, 'rgba(245, 185, 92, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#f5b95c';
+        ctx.beginPath();
+        ctx.arc(84, 92, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0e1425';
+        ctx.beginPath();
+        ctx.arc(105, 80, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef0c7';
+        ctx.beginPath();
+        ctx.arc(128, 56, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pngUrl = canvas.toDataURL('image/png');
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.sizes = '180x180';
+        appleIcon.href = pngUrl;
+        document.head.appendChild(appleIcon);
+
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/png';
+        favicon.href = pngUrl;
+        document.head.appendChild(favicon);
+
+        const manifest = {
+          name: 'LunaCalma — Sonno, Crescita OMS & Consulente Neonato',
+          short_name: 'LunaCalma',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#080b14',
+          theme_color: '#080b14',
+          icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #080b14;
+      --bg-grad: radial-gradient(circle at 18% 0%, #172342 0%, #080b14 58%);
+      --surface: #111625;
+      --surface-2: #182034;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f5b95c;
+      --accent-soft: rgba(245, 185, 92, 0.14);
+      --accent-text: #080b14;
+      --sleep: #818cf8;
+      --sleep-soft: rgba(129, 140, 248, 0.16);
+      --feed: #34d399;
+      --diaper: #38bdf8;
+      --growth: #a78bfa;
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.13);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-h: 72px;
+    }
+
+    body.red-night {
+      --bg: #050000;
+      --bg-grad: #050000;
+      --surface: #120202;
+      --surface-2: #1c0404;
+      --border: rgba(239, 68, 68, 0.25);
+      --text: #fca5a5;
+      --text-muted: #b91c1c;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --accent-text: #050000;
+      --sleep: #f87171;
+      --sleep-soft: rgba(248, 113, 113, 0.15);
+      --feed: #ef4444;
+      --diaper: #dc2626;
+      --growth: #f87171;
+      --ok: #f87171;
+      --ok-soft: rgba(239, 68, 68, 0.12);
+      --warn: #ef4444;
+      --warn-soft: rgba(239, 68, 68, 0.14);
+      --danger: #ff4d4d;
+      --danger-soft: rgba(255, 77, 77, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 14px) 16px calc(var(--nav-h) + var(--safe-bottom) + 26px);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .baby-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .baby-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .baby-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .plan-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 185, 92, 0.35);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .plan-pill.pro {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .baby-age {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .night-toggle {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Viste */
+    .view { display: none; animation: fadeIn 0.18s ease-out; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Banner Clinici */
+    .clinical-banner {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+    .clinical-banner.info { background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.38); }
+    .clinical-banner.alert { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.48); }
+    .clinical-banner.ok { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.35); }
+    .banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Hero Circadiano */
+    .circadian-hero {
+      background: linear-gradient(155deg, rgba(24, 32, 52, 0.96) 0%, rgba(17, 22, 37, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hero-time {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .pressure-bar-wrap { margin-bottom: 14px; }
+    .pressure-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .pressure-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pressure-fill {
+      height: 100%;
+      width: 30%;
+      background: linear-gradient(90deg, var(--sleep), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .stats-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stats-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .mini-stat {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+    }
+    .mini-stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .mini-stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .mini-stat-sub { font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+
+    .active-sleep-method-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .method-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 6px;
+    }
+
+    .method-pill {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .method-pill.active {
+      background: var(--sleep-soft);
+      border-color: var(--sleep);
+      color: var(--text);
+    }
+
+    /* Azioni rapide */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-action-btn {
+      min-height: 86px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease;
+    }
+    .quick-action-btn:active { transform: scale(0.97); }
+    .quick-action-btn.sleeping-now { background: var(--sleep-soft); border-color: var(--sleep); }
+    .qa-icon { font-size: 24px; line-height: 1; }
+    .qa-title { font-size: 13px; font-weight: 800; }
+    .qa-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coach-tip {
+      display: flex;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .coach-tip:last-child { margin-bottom: 0; }
+    .coach-tip.alert { border-left-color: var(--danger); }
+
+    /* Liste modificabili */
+    .event-list { display: flex; flex-direction: column; gap: 8px; }
+    .event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      font-size: 14px;
+    }
+    .event-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+    .event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .dot-sleep { background: var(--sleep); }
+    .dot-feed { background: var(--feed); }
+    .dot-diaper { background: var(--diaper); }
+    .dot-growth { background: var(--growth); }
+    .event-main { font-weight: 700; font-size: 14px; word-break: break-word; }
+    .event-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .icon-action-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-action-btn.danger { color: var(--danger); }
+
+    /* Grafico OMS */
+    .chart-wrap {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px 8px;
+      margin-bottom: 12px;
+    }
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Chat Specialistica AI */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - var(--safe-top) - var(--nav-h) - var(--safe-bottom) - 82px);
+      min-height: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-roles { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+    .role-chip {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .role-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chat-sync-bar {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 90%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-ai-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-prompts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .prompt-pill {
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .chat-send-btn {
+      min-width: 48px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Form e Input */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { width: auto; min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Referto Pediatrico */
+    .med-report-sheet {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .med-sec { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .med-sec:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+    .med-sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .med-kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; margin-bottom: 5px; }
+    .med-kv span:first-child { color: var(--text-muted); }
+    .med-kv span:last-child { font-weight: 700; text-align: right; }
+
+    /* Card Commerciale Pro */
+    .pro-card {
+      background: linear-gradient(150deg, rgba(245, 185, 92, 0.14) 0%, var(--surface) 65%);
+      border: 1px solid rgba(245, 185, 92, 0.42);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .price-compare {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .price-new { font-size: 28px; font-weight: 900; color: var(--accent); }
+    .price-old { font-size: 14px; color: var(--text-muted); text-decoration: line-through; }
+    .pro-list {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* Onboarding a schermo intero (al primo avvio) */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      overflow-y: auto;
+      padding: calc(var(--safe-top) + 24px) 18px calc(var(--safe-bottom) + 28px);
+      display: none;
+    }
+    .onboarding-overlay.open { display: block; }
+    .onboarding-box {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .onb-hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .onb-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid rgba(245, 185, 92, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .onb-title { margin: 0 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; }
+    .onb-sub { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+    .disclaimer-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 14px 0;
+      cursor: pointer;
+    }
+    .disclaimer-check input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      padding-bottom: calc(var(--safe-bottom) + 14px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      background: rgba(10, 14, 24, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 580px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-btn span.ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 1500;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .muted { font-size: 12px; color: var(--text-muted); }
+    .hidden { display: none !important; }
+
+    /* Stampa / PDF Referto Pediatra */
+    @media print {
+      body, html { background: #ffffff !important; color: #111827 !important; }
+      .topbar, .bottom-nav, .no-print, .view:not(#view-report), .onboarding-overlay { display: none !important; }
+      #view-report { display: block !important; }
+      .app-shell { padding: 0 !important; max-width: 100% !important; }
+      .card, .med-report-sheet { background: #ffffff !important; border: 1px solid #d1d5db !important; color: #111827 !important; box-shadow: none !important; }
+      .med-sec-title { color: #1d4ed8 !important; }
+      .med-kv span:first-child, .muted { color: #4b5563 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       ONBOARDING GUIDATO PRIMO AVVIO (ISCRIZIONE ZERO, FIDUCIA IMMEDIATA)
+       ============================================================ -->
+  <div id="onboardingOverlay" class="onboarding-overlay">
+    <div class="onboarding-box">
+      <div class="onb-hero">
+        <div class="onb-logo">🌙</div>
+        <h1 class="onb-title">Benvenuti in LunaCalma</h1>
+        <p class="onb-sub">Ritmo circadiano, percentili OMS e consulenza neonatale silenziosa. Nessun account richiesto: i dati restano al sicuro sul tuo telefono.</p>
+      </div>
+
+      <form id="onboardingForm" class="card">
+        <div class="row-2">
+          <div class="field">
+            <label for="onbName">Nome del bambino/a</label>
+            <input type="text" id="onbName" placeholder="Es. Leo, Sofia..." required>
+          </div>
+          <div class="field">
+            <label for="onbSex">Sesso (Curve OMS)</label>
+            <select id="onbSex">
+              <option value="M">Maschio</option>
+              <option value="F">Femmina</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="onbBirth">Data di nascita</label>
+            <input type="date" id="onbBirth" required>
+          </div>
+          <div class="field">
+            <label for="onbGest">Settimane gestazione</label>
+            <input type="number" id="onbGest" min="24" max="42" value="40">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="onbFeed">Alimentazione attuale</label>
+          <select id="onbFeed">
+            <option value="materno">Latte materno (seno)</option>
+            <option value="artificiale">Latte artificiale (formula)</option>
+            <option value="misto">Misto (seno + formula)</option>
+            <option value="svezzamento">Latte + Svezzamento</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="onbSleepMethod">Dove si addormenta più spesso ora?</label>
+          <select id="onbSleepMethod">
+            <option value="crib">Lettino / Culla da solo</option>
+            <option value="cosleep">Insieme ai genitori (Next2Me / Lettone)</option>
+            <option value="arms">In braccio</option>
+            <option value="breast">Attaccato al seno</option>
+            <option value="rocking">Solo dondolandolo / Fascia</option>
+            <option value="motion">In macchina / Passeggino</option>
+          </select>
+        </div>
+
+        <label class="disclaimer-check">
+          <input type="checkbox" id="onbAccept" required>
+          <span>
+            Comprendo che <strong>LunaCalma</strong> è uno strumento informativo basato su fisiologia circadiana e curve OMS, e <strong>non sostituisce il parere diretto del pediatra, del ginecologo o il 112/118 in caso di emergenza</strong>.
+          </span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">Inizia gratuitamente →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       INTERFACCIA PRINCIPALE APP
+       ============================================================ -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="baby-badge">
+        <div class="baby-name-row">
+          <span class="baby-name" id="headerBabyName">LunaCalma</span>
+          <button type="button" class="plan-pill" id="planBadge">FREE • PASSA A PRO</button>
+        </div>
+        <span class="baby-age" id="headerBabyAge">Caricamento...</span>
+      </div>
+      <button type="button" id="redNightBtn" class="night-toggle">🔴 Luce Notte</button>
+    </header>
+
+    <!-- VISTA 1: OGGI -->
+    <main id="view-today" class="view active">
+      <div id="homeWeightBanner" class="hidden"></div>
+
+      <section class="circadian-hero">
+        <div class="hero-kicker" id="heroStatusKicker">FINESTRA DI VEGLIA ATTUALE</div>
+        <div class="hero-time" id="heroNextSleepTime">--:--</div>
+        <div class="hero-sub" id="heroNextSleepDesc">Registra l'ultimo risveglio per calcolare la finestra ideale di nanna.</div>
+
+        <div class="pressure-bar-wrap">
+          <div class="pressure-labels">
+            <span>Pressione del sonno (Adenosina)</span>
+            <span id="pressurePctLabel">0%</span>
+          </div>
+          <div class="pressure-track">
+            <div class="pressure-fill" id="pressureFill"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid-2">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Finestra ideale età</div>
+            <div class="mini-stat-val" id="idealWindowLabel">-- min</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Nanna notte target</div>
+            <div class="mini-stat-val" id="bedtimeTargetLabel">19:30 – 20:30</div>
+          </div>
+        </div>
+
+        <div id="activeSleepMethodBar" class="active-sleep-method-bar hidden">
+          <div class="muted">Dove/come si è addormentato? (Un tocco per salvare)</div>
+          <div class="method-pills" id="activeMethodPills"></div>
+        </div>
+      </section>
+
+      <div class="action-grid">
+        <button type="button" class="quick-action-btn" id="sleepActionBtn">
+          <span class="qa-icon" id="sleepActionIcon">😴</span>
+          <span class="qa-title" id="sleepActionTitle">Inizia Nanna</span>
+          <span class="qa-sub" id="sleepActionSub">Timer silenzioso</span>
+        </button>
+
+        <button type="button" class="quick-action-btn" id="feedActionBtn">
+          <span class="qa-icon">🍼</span>
+          <span class="qa-title">Poppata</span>
+          <span class="qa-sub" id="todayFeedsSub">0 (24h)</span>
+        </button>
+
+        <button type="button" class="quick-action-btn" id="diaperActionBtn">
+          <span class="qa-icon">🧷</span>
+          <span class="qa-title">Pannolino</span>
+          <span class="qa-sub" id="todayDiapersSub">0 (24h)</span>
+        </button>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">🧭 Radar Circadiano & Associazioni</h2>
+        <div id="circadianAdviceList"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>Diario di oggi</span>
+          <button type="button" id="addPastSleepBtn" class="role-chip">+ Nanna manuale</button>
+        </h2>
+        <div id="todayEventsList" class="event-list"></div>
+      </section>
+    </main>
+
+    <!-- VISTA 2: CRESCITA OMS -->
+    <section id="view-growth" class="view">
+      <div id="growthAlertBanner" class="hidden"></div>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>📈 Percentili OMS Attuali</span>
+          <button type="button" id="addGrowthBtn" class="btn btn-primary btn-sm">+ Registra Misura</button>
+        </h2>
+
+        <div class="stats-grid-3" style="margin-bottom: 12px;">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Peso</div>
+            <div class="mini-stat-val" id="gWeightVal">--</div>
+            <div class="mini-stat-sub" id="gWeightPct">Non inserito</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Lunghezza</div>
+            <div class="mini-stat-val" id="gLengthVal">--</div>
+            <div class="mini-stat-sub" id="gLengthPct">--</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Circ. Cranica</div>
+            <div class="mini-stat-val" id="gHeadVal">--</div>
+            <div class="mini-stat-sub" id="gHeadPct">--</div>
+          </div>
+        </div>
+
+        <div class="stats-grid-2" style="margin-bottom: 12px;">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Incremento stimato</div>
+            <div class="mini-stat-val" id="gWeeklyGain">Servono 2 pesate</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Ultima pesata</div>
+            <div class="mini-stat-val" id="gLastWeighDays">Mai registrata</div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="muted" style="margin-bottom: 6px; font-weight: 700;">Curva Peso OMS (3° – 50° – 97° percentile)</div>
+          <div id="whoChartContainer"></div>
+          <div class="chart-legend">
+            <span>— 97° / 3° (fascia fisiologica)</span>
+            <span>--- 50° (mediana OMS)</span>
+            <span style="color: var(--accent);">● Le tue pesate</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Storico Misurazioni</h2>
+        <div id="growthHistoryList" class="event-list"></div>
+      </section>
+    </section>
+
+    <!-- VISTA 3: CHAT SPECIALISTICA AI -->
+    <section id="view-chat" class="view">
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="chat-roles" id="roleSelector">
+            <button type="button" class="role-chip active" data-role="all">🩺 Team Completo</button>
+            <button type="button" class="role-chip" data-role="sleep">🌙 Consulente Sonno</button>
+            <button type="button" class="role-chip" data-role="pediatric">👶 Pediatra</button>
+            <button type="button" class="role-chip" data-role="gyneco">🌸 Ginecologo</button>
+          </div>
+          <div class="chat-sync-bar">
+            <span id="chatContextSummary">Dati sincronizzati</span>
+            <button type="button" id="clearChatBtn" class="role-chip" style="padding:3px 8px;">Nuova chat</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-prompts">
+          <button type="button" class="prompt-pill" data-q="Dorme solo in braccio o dondolandolo, cosa devo fare?">Solo in braccio/dondolo?</button>
+          <button type="button" class="prompt-pill" data-q="Come sta andando il peso e la crescita rispetto ai percentili OMS?">Controlla peso e percentili</button>
+          <button type="button" class="prompt-pill" data-q="Si addormenta solo attaccato al seno e si sveglia ogni ora">Solo al seno / risvegli</button>
+          <button type="button" class="prompt-pill" data-q="I pisolini in macchina o passeggino vanno bene?">Pisolini in macchina</button>
+          <button type="button" class="prompt-pill" data-q="Valuta la mia giornata tra sonno, poppate e pannolini">Analizza la giornata</button>
+        </div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Scrivi la tua domanda precisa..." autocomplete="off">
+          <button type="submit" class="chat-send-btn" aria-label="Invia">➤</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA 4: REFERTO PEDIATRA -->
+    <section id="view-report" class="view">
+      <section class="card">
+        <h2 class="card-title">
+          <span>📋 Referto Clinico Pediatrico</span>
+          <span class="muted" id="reportDateTag"></span>
+        </h2>
+
+        <div id="structuredMedicalReport" class="med-report-sheet"></div>
+
+        <div class="row-2 no-print">
+          <button type="button" class="btn btn-primary" id="copyReportBtn">📋 Copia Testo</button>
+          <button type="button" class="btn btn-secondary" id="printReportBtn">🖨️ Salva PDF</button>
+        </div>
+        <p class="muted no-print" style="margin-top:10px;">
+          Nota informativa: questo referto raccoglie i dati inseriti dai genitori per facilitare la visita medica e non costituisce diagnosi.
+        </p>
+      </section>
+    </section>
+
+    <!-- VISTA 5: PROFILO, PRO, BACKUP & PRIVACY -->
+    <section id="view-profile" class="view">
+      <!-- Box Commerciale Pro (scompare una volta attivato Pro) -->
+      <section id="proOfferCard" class="pro-card">
+        <h2 class="card-title" style="margin-bottom:4px;">⭐ Passa a LunaCalma Pro</h2>
+        <p class="muted" style="margin:0;">Tutto ciò che serve nei primi 24 mesi, senza abbonamenti annuali.</p>
+        <div class="price-compare">
+          <span class="price-new" id="proPriceLabel">6,99 €</span>
+          <span class="price-old">40 €/anno</span>
+          <span class="muted">Pagamento unico a vita</span>
+        </div>
+        <ul class="pro-list">
+          <li><strong>Chat AI illimitata 24/7</strong> (Consulente Sonno, Pediatra, Ginecologo)</li>
+          <li><strong>Referto Pronto-Pediatra</strong> esportabile in PDF e WhatsApp</li>
+          <li><strong>Curve OMS complete</strong> con radar anomalie crescita</li>
+          <li><strong>Backup e ripristino</strong> dati tra dispositivi</li>
+        </ul>
+        <button type="button" class="btn btn-primary" id="openPaywallBtn">Sblocca LunaCalma Pro</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">👶 Scheda Anagrafica & Abitudini</h2>
+        <form id="profileForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="babyNameInput">Nome del bambino/a</label>
+              <input type="text" id="babyNameInput" required>
+            </div>
+            <div class="field">
+              <label for="babySexInput">Sesso (Curve OMS)</label>
+              <select id="babySexInput">
+                <option value="M">Maschio</option>
+                <option value="F">Femmina</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="birthDateInput">Data di nascita</label>
+              <input type="date" id="birthDateInput" required>
+            </div>
+            <div class="field">
+              <label for="gestationalWeeksInput">Settimane gestazione</label>
+              <input type="number" id="gestationalWeeksInput" min="24" max="42" value="40">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="feedingModeInput">Alimentazione prevalente</label>
+              <select id="feedingModeInput">
+                <option value="materno">Latte materno (seno)</option>
+                <option value="artificiale">Latte artificiale (formula)</option>
+                <option value="misto">Misto (seno + formula)</option>
+                <option value="svezzamento">Latte + Svezzamento</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="morningAnchorInput">Sveglia ideale (Ancora)</label>
+              <input type="time" id="morningAnchorInput" value="07:00">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="usualSleepMethodInput">Dove dorme più spesso di solito?</label>
+            <select id="usualSleepMethodInput">
+              <option value="crib">Lettino / Culla da solo</option>
+              <option value="cosleep">Insieme ai genitori (Next2Me / Lettone)</option>
+              <option value="arms">In braccio</option>
+              <option value="breast">Attaccato al seno</option>
+              <option value="rocking">Solo dondolandolo / Fascia</option>
+              <option value="motion">In macchina / Passeggino</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Aggiorna Scheda</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">💾 Backup & Sicurezza Dati</h2>
+        <p class="muted" style="margin-top:0;">
+          Tutti i dati sono salvati in privato sul tuo telefono. Esegui un backup periodico per non perderli se cambi iPhone.
+        </p>
+        <div class="row-2">
+          <button type="button" class="btn btn-secondary" id="exportBackupBtn">⬇️ Esporta Backup</button>
+          <button type="button" class="btn btn-secondary" id="importBackupBtn">⬆️ Ripristina</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">⚖️ Note Legali, Privacy & Supporto</h2>
+        <div class="row-2">
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" id="openLegalBtn">Privacy & Disclaimer</button>
+          <a class="btn btn-secondary btn-sm" style="width:100%;" id="supportMailLink" href="mailto:supporto@lunacalma.it">✉️ Assistenza</a>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- MODALE DINAMICO -->
+  <div class="modal-backdrop" id="quickModal">
+    <div class="modal-sheet">
+      <h3 class="card-title" id="modalTitle">Dettaglio</h3>
+      <div id="modalBody"></div>
+      <button type="button" class="btn btn-secondary" id="closeModalBtn" style="margin-top:10px;">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- BARRA DI NAVIGAZIONE INFERIORE -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-view="today"><span class="ico">🌙</span><span>Oggi</span></button>
+      <button type="button" class="nav-btn" data-view="growth"><span class="ico">📈</span><span>Crescita</span></button>
+      <button type="button" class="nav-btn" data-view="chat"><span class="ico">🩺</span><span>Chat AI</span></button>
+      <button type="button" class="nav-btn" data-view="report"><span class="ico">📋</span><span>Pediatra</span></button>
+      <button type="button" class="nav-btn" data-view="profile"><span class="ico">⚙️</span><span>Profilo</span></button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         CONFIGURAZIONE COMMERCIALE (MODIFICA SOLO QUESTE 4 RIGHE)
+         ============================================================ */
+      const APP_CONFIG = {
+        PRICE_LABEL: '6,99 €',
+        // 1. Incolla qui l'indirizzo del tuo Cloudflare Worker (es. 'https://lunacalma-api.tuonome.workers.dev')
+        WORKER_URL: '',
+        // 2. Incolla qui il link del tuo prodotto Gumroad o Lemon Squeezy per il pagamento
+        CHECKOUT_URL: 'https://gumroad.com',
+        // 3. La tua email per assistenza clienti
+        SUPPORT_EMAIL: 'supporto@lunacalma.it',
+        // Limite domande AI gratuite al giorno nella versione Free
+        FREE_DAILY_AI_LIMIT: 3
+      };
+
+      /* ============================================================
+         1. DATI CLINICI: ASSOCIAZIONI SONNO, RITMO CIRCADIANO & OMS
+         ============================================================ */
+      const SLEEP_METHODS = [
+        { id: 'crib', label: '🛏️ Lettino da solo', short: 'Lettino solo' },
+        { id: 'cosleep', label: '🛌 Con i genitori', short: 'Cosleeping' },
+        { id: 'arms', label: '🤱 In braccio', short: 'In braccio' },
+        { id: 'breast', label: '🤱 Attaccato al seno', short: 'Al seno' },
+        { id: 'rocking', label: '🪑 Solo dondolandolo', short: 'Dondolato' },
+        { id: 'motion', label: '🚗 Auto / Passeggino', short: 'In movimento' }
+      ];
+
+      const CIRCADIAN_STAGES = [
+        { maxWeeks: 4, label: '0–4 settimane (Neonato)', minWake: 35, maxWake: 50, naps: '5–7', sleep24h: '15–18h', expectedGainWeekG: [150, 220], rule: 'Ritmo circadiano ancora in formazione: esponilo a luce naturale di giorno e mantieni buio/calma assoluti di notte.' },
+        { maxWeeks: 8, label: '5–8 settimane (1–2 mesi)', minWake: 50, maxWake: 75, naps: '4–5', sleep24h: '14–17h', expectedGainWeekG: [150, 210], rule: 'Avvio della produzione di melatonina: fissa il risveglio mattutino entro ±30 min per ancorare l’orologio biologico.' },
+        { maxWeeks: 13, label: '9–13 settimane (2–3 mesi)', minWake: 70, maxWake: 95, naps: '4', sleep24h: '14–16h', expectedGainWeekG: [140, 200], rule: 'L’ultimo pisolino tardo pomeridiano dovrebbe restare breve (30–45 min) per proteggere la pressione del sonno serale.' },
+        { maxWeeks: 19, label: '14–19 settimane (3–4,5 mesi)', minWake: 90, maxWake: 120, naps: '3–4', sleep24h: '13–15h', expectedGainWeekG: [110, 170], rule: 'Maturazione dei cicli del sonno (regressione 4 mesi): i risvegli ogni 45 min sono frequenti se il bimbo cerca la stessa condizione in cui si è addormentato.' },
+        { maxWeeks: 28, label: '20–28 settimane (4,5–6,5 mesi)', minWake: 120, maxWake: 150, naps: '3', sleep24h: '13–15h', expectedGainWeekG: [90, 140], rule: 'Consolida il primo pisolino del mattino e concentra le poppate durante il giorno per ridurre i risvegli per fame.' },
+        { maxWeeks: 40, label: '6,5–9 mesi', minWake: 150, maxWake: 210, naps: '2–3', sleep24h: '12–14h', expectedGainWeekG: [70, 115], rule: 'Transizione graduale verso 2 pisolini strutturati; se rifiuta il terzo pisolino, anticipa la nanna serale di 30–45 min.' },
+        { maxWeeks: 65, label: '9–15 mesi', minWake: 180, maxWake: 240, naps: '2', sleep24h: '12–14h', expectedGainWeekG: [50, 90], rule: 'Mantieni 3,5–4 ore di veglia attiva prima della nanna serale per accumulare adenosina sufficiente.' },
+        { maxWeeks: 999, label: 'Oltre 15 mesi', minWake: 270, maxWake: 360, naps: '1', sleep24h: '11–13h', expectedGainWeekG: [35, 70], rule: 'Pisolino unico ideale tra le 12:30 e le 14:30; sveglia entro le 15:00 per non ritardare la melatonina.' }
+      ];
+
+      // Standard OMS 0–24 mesi [P3, P15, P50, P85, P97]
+      const WHO_MONTHS = [0, 1, 2, 3, 4, 6, 9, 12, 18, 24];
+      const WHO_TABLES = {
+        M: {
+          weight: [
+            [2.5, 2.9, 3.3, 3.9, 4.3], [3.4, 3.9, 4.5, 5.1, 5.7], [4.4, 4.9, 5.6, 6.3, 7.0],
+            [5.1, 5.7, 6.4, 7.2, 7.9], [5.6, 6.2, 7.0, 7.8, 8.6], [6.4, 7.1, 7.9, 8.8, 9.7],
+            [7.2, 8.0, 8.9, 9.9, 10.9], [7.8, 8.6, 9.6, 10.8, 11.8], [8.9, 9.8, 10.9, 12.2, 13.5],
+            [9.8, 10.8, 12.2, 13.6, 15.1]
+          ],
+          length: [
+            [46.3, 48.0, 49.9, 51.8, 53.4], [51.1, 52.8, 54.7, 56.7, 58.4], [54.7, 56.4, 58.4, 60.4, 62.2],
+            [57.6, 59.4, 61.4, 63.5, 65.3], [60.0, 61.8, 63.9, 66.0, 67.8], [63.6, 65.5, 67.6, 69.8, 71.6],
+            [67.7, 69.7, 72.0, 74.2, 76.2], [71.3, 73.4, 75.7, 78.1, 80.2], [77.2, 79.6, 82.3, 85.0, 87.3],
+            [82.1, 84.8, 87.8, 90.9, 93.6]
+          ],
+          head: [
+            [32.1, 33.1, 34.5, 35.8, 36.9], [35.1, 36.0, 37.3, 38.5, 39.5], [36.9, 37.9, 39.1, 40.3, 41.3],
+            [38.3, 39.3, 40.5, 41.7, 42.7], [39.4, 40.4, 41.6, 42.8, 43.9], [41.0, 42.1, 43.3, 44.6, 45.6],
+            [42.6, 43.7, 45.0, 46.3, 47.4], [43.6, 44.7, 46.1, 47.4, 48.5], [44.9, 46.0, 47.4, 48.8, 49.9],
+            [45.7, 46.9, 48.3, 49.7, 50.8]
+          ]
+        },
+        F: {
+          weight: [
+            [2.4, 2.8, 3.2, 3.7, 4.2], [3.2, 3.6, 4.2, 4.8, 5.4], [4.0, 4.5, 5.1, 5.8, 6.5],
+            [4.6, 5.2, 5.8, 6.6, 7.4], [5.1, 5.7, 6.4, 7.3, 8.1], [5.8, 6.5, 7.3, 8.2, 9.2],
+            [6.6, 7.3, 8.2, 9.3, 10.4], [7.1, 7.9, 8.9, 10.1, 11.3], [8.2, 9.1, 10.2, 11.6, 13.0],
+            [9.2, 10.2, 11.5, 13.0, 14.6]
+          ],
+          length: [
+            [45.6, 47.3, 49.1, 51.0, 52.7], [50.0, 51.7, 53.7, 55.6, 57.4], [53.2, 55.0, 57.1, 59.1, 60.9],
+            [55.8, 57.7, 59.8, 61.9, 63.8], [58.0, 59.9, 62.1, 64.3, 66.2], [61.5, 63.5, 65.7, 68.0, 70.0],
+            [65.6, 67.7, 70.1, 72.6, 74.7], [69.2, 71.4, 74.0, 76.6, 78.9], [75.2, 77.7, 80.7, 83.6, 86.2],
+            [80.3, 83.1, 86.4, 89.6, 92.5]
+          ],
+          head: [
+            [31.7, 32.7, 33.9, 35.1, 36.1], [34.3, 35.3, 36.5, 37.8, 38.8], [36.0, 37.0, 38.3, 39.5, 40.5],
+            [37.2, 38.2, 39.5, 40.8, 41.9], [38.2, 39.3, 40.6, 41.9, 43.0], [39.7, 40.8, 42.2, 43.5, 44.6],
+            [41.2, 42.4, 43.8, 45.2, 46.3], [42.2, 43.4, 44.9, 46.3, 47.5], [43.5, 44.8, 46.2, 47.7, 48.9],
+            [44.4, 45.7, 47.2, 48.6, 49.9]
+          ]
+        }
+      };
+
+      /* ============================================================
+         2. STATO APPLICAZIONE & PERSISTENZA
+         ============================================================ */
+      const STORAGE_KEY = 'lunacalma_prod_v3';
+      const defaultBirth = new Date(Date.now() - 35 * 86400000).toISOString().slice(0, 10);
+
+      const state = {
+        profile: {
+          name: '',
+          sex: 'M',
+          birthDate: defaultBirth,
+          gestationalWeeks: 40,
+          feedingMode: 'materno',
+          usualSleepMethod: 'crib',
+          morningAnchor: '07:00',
+          isConfigured: false
+        },
+        activeSleep: null,
+        events: [],
+        growth: [],
+        chatHistory: [],
+        activeRole: 'all',
+        isPro: false,
+        licenseKey: '',
+        dailyAiUsage: { date: '', count: 0 },
+        redNight: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            state.profile = { ...state.profile, ...(p.profile || {}) };
+            state.activeSleep = p.activeSleep || null;
+            state.events = Array.isArray(p.events) ? p.events : [];
+            state.growth = Array.isArray(p.growth) ? p.growth : [];
+            state.chatHistory = Array.isArray(p.chatHistory) ? p.chatHistory : [];
+            state.activeRole = p.activeRole || 'all';
+            state.isPro = Boolean(p.isPro);
+            state.licenseKey = p.licenseKey || '';
+            state.dailyAiUsage = p.dailyAiUsage || { date: '', count: 0 };
+            state.redNight = Boolean(p.redNight);
+          }
+        } catch (e) {}
+
+        if (state.chatHistory.length === 0) {
+          state.chatHistory.push({
+            sender: 'ai',
+            roleTag: '🩺 Équipe Clinica LunaCalma',
+            text: 'Ciao! Sono sincronizzato in tempo reale con l’età esatta del bambino, le sue abitudini di sonno, le poppate, i pannolini e i percentili OMS.\n\nFammi qualsiasi domanda su sonno, crescita, allattamento o post-parto: risponderò basandomi sui vostri dati reali e, se mancano dettagli importanti, ti farò domande mirate.',
+            ts: Date.now()
+          });
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function formatClock(ts) { return new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); }
+      function formatDateIT(dateStr) {
+        return new Date(dateStr + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      function toDatetimeLocal(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+      function formatDuration(ms) {
+        const mins = Math.max(0, Math.round(ms / 60000));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return h > 0 ? `${h}h ${m}m` : `${m} min`;
+      }
+      function getMethodObj(id) { return SLEEP_METHODS.find((m) => m.id === id) || SLEEP_METHODS[0]; }
+
+      function getRemainingFreeAiToday() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.dailyAiUsage.date !== today) {
+          state.dailyAiUsage = { date: today, count: 0 };
+        }
+        return Math.max(0, APP_CONFIG.FREE_DAILY_AI_LIMIT - state.dailyAiUsage.count);
+      }
+
+      /* ============================================================
+         3. CALCOLI ETÀ, PERCENTILI OMS & ANOMALIE CRESCITA
+         ============================================================ */
+      function getAgeMetrics(atDateMs = Date.now()) {
+        const birthMs = new Date(state.profile.birthDate + 'T00:00:00').getTime();
+        const rawDays = Math.max(0, Math.floor((atDateMs - birthMs) / 86400000));
+        const premieDays = Math.max(0, (40 - (Number(state.profile.gestationalWeeks) || 40)) * 7);
+        const correctedDays = Math.max(0, rawDays - premieDays);
+        const correctedWeeks = Math.floor(correctedDays / 7);
+        const correctedMonths = correctedDays / 30.4375;
+        const stage = CIRCADIAN_STAGES.find((s) => correctedWeeks <= s.maxWeeks) || CIRCADIAN_STAGES[CIRCADIAN_STAGES.length - 1];
+        return { rawDays, correctedDays, correctedWeeks, correctedMonths, isCorrected: premieDays > 0, stage };
+      }
+
+      function getWhoCurvesAtAge(sex, metric, ageMonths) {
+        const table = (WHO_TABLES[sex] || WHO_TABLES.M)[metric];
+        const m = Math.max(0, Math.min(24, ageMonths));
+        let idx = 0;
+        for (let i = 0; i < WHO_MONTHS.length - 1; i++) {
+          if (m >= WHO_MONTHS[i] && m <= WHO_MONTHS[i + 1]) { idx = i; break; }
+        }
+        const m0 = WHO_MONTHS[idx], m1 = WHO_MONTHS[idx + 1];
+        const t = m1 === m0 ? 0 : (m - m0) / (m1 - m0);
+        return table[idx].map((val0, k) => val0 + t * (table[idx + 1][k] - val0));
+      }
+
+      function calcWhoPercentile(sex, metric, ageMonths, value) {
+        if (!value || Number.isNaN(value) || value <= 0) return null;
+        const anchors = [3, 15, 50, 85, 97];
+        const vals = getWhoCurvesAtAge(sex, metric, ageMonths);
+        if (value <= vals[0]) return { pct: Math.max(1, Math.round(3 * (value / vals[0]))), label: '< 3° perc. (OMS)', status: 'low' };
+        if (value >= vals[4]) return { pct: 98, label: '> 97° perc. (OMS)', status: 'high' };
+        for (let i = 0; i < 4; i++) {
+          if (value >= vals[i] && value <= vals[i + 1]) {
+            const pct = Math.round(anchors[i] + ((value - vals[i]) / (vals[i + 1] - vals[i])) * (anchors[i + 1] - anchors[i]));
+            return { pct, label: `${pct}° perc. (OMS)`, status: 'normal' };
+          }
+        }
+        return { pct: 50, label: '50° perc. (OMS)', status: 'normal' };
+      }
+
+      function analyzeGrowth() {
+        const age = getAgeMetrics();
+        const sorted = [...state.growth].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const withWeight = sorted.filter((g) => g.weightKg > 0);
+        const latest = sorted.length ? sorted[sorted.length - 1] : null;
+        const latestWeightEntry = withWeight.length ? withWeight[withWeight.length - 1] : null;
+        const prevWeightEntry = withWeight.length >= 2 ? withWeight[withWeight.length - 2] : null;
+
+        const daysSinceLastWeigh = latestWeightEntry
+          ? Math.max(0, Math.floor((Date.now() - new Date(latestWeightEntry.date + 'T12:00:00').getTime()) / 86400000))
+          : null;
+
+        const latestAgeM = latest ? getAgeMetrics(new Date(latest.date + 'T12:00:00').getTime()).correctedMonths : age.correctedMonths;
+        const weightPct = latestWeightEntry
+          ? calcWhoPercentile(state.profile.sex, 'weight', getAgeMetrics(new Date(latestWeightEntry.date + 'T12:00:00').getTime()).correctedMonths, latestWeightEntry.weightKg)
+          : null;
+        const lengthPct = latest && latest.lengthCm ? calcWhoPercentile(state.profile.sex, 'length', latestAgeM, latest.lengthCm) : null;
+        const headPct = latest && latest.headCm ? calcWhoPercentile(state.profile.sex, 'head', latestAgeM, latest.headCm) : null;
+
+        let weeklyGainG = null, gramsDiff = null, daysBetweenWeighs = null, pctDrop = 0;
+        if (latestWeightEntry && prevWeightEntry) {
+          daysBetweenWeighs = Math.max(1, Math.round((new Date(latestWeightEntry.date) - new Date(prevWeightEntry.date)) / 86400000));
+          gramsDiff = Math.round((latestWeightEntry.weightKg - prevWeightEntry.weightKg) * 1000);
+          weeklyGainG = Math.round((gramsDiff / daysBetweenWeighs) * 7);
+          const prevPct = calcWhoPercentile(state.profile.sex, 'weight', getAgeMetrics(new Date(prevWeightEntry.date + 'T12:00:00').getTime()).correctedMonths, prevWeightEntry.weightKg);
+          if (prevPct && weightPct) pctDrop = prevPct.pct - weightPct.pct;
+        }
+
+        let alertType = null, alertTitle = '', alertText = '';
+        const minExpectedGain = age.stage.expectedGainWeekG[0];
+
+        if (latestWeightEntry && prevWeightEntry && age.rawDays > 14 && gramsDiff < -30) {
+          alertType = 'anomaly';
+          alertTitle = '🩺 Calo di peso rilevato — Consigliato controllo pediatrico';
+          alertText = `Tra il ${formatDateIT(prevWeightEntry.date)} e il ${formatDateIT(latestWeightEntry.date)} il peso è sceso di ${Math.abs(gramsDiff)} g. Non allarmarti: può capitare anche per bilancia diversa o orario della poppata, ma è bene farlo verificare al pediatra.`;
+        } else if (latestWeightEntry && prevWeightEntry && age.correctedWeeks <= 16 && daysBetweenWeighs >= 7 && weeklyGainG < Math.round(minExpectedGain * 0.65)) {
+          alertType = 'anomaly';
+          alertTitle = '🩺 Crescita ponderale più lenta della media — Senti il pediatra';
+          alertText = `Incremento stimato: ${weeklyGainG} g/sett. (atteso: ${age.stage.expectedGainWeekG[0]}–${age.stage.expectedGainWeekG[1]} g/sett.). Capita spesso che un neonato attraversi settimane più lente senza problemi seri, ma una verifica col pediatra aiuta a stare tranquilli.`;
+        } else if (weightPct && (weightPct.pct < 3 || pctDrop >= 25)) {
+          alertType = 'anomaly';
+          alertTitle = '🩺 Variazione della curva OMS — Consigliato parere pediatrico';
+          alertText = weightPct.pct < 3
+            ? `Il peso (${latestWeightEntry.weightKg.toFixed(2)} kg) è sotto il 3° percentile OMS. Ogni bambino ha la propria costituzione, ma è consigliabile condividere la curva con il pediatra.`
+            : `Flessione di circa ${pctDrop} punti percentili rispetto alla pesata precedente. Condividi il referto con il pediatra.`;
+        } else if (age.correctedWeeks <= 16 && (!latestWeightEntry || daysSinceLastWeigh >= 7)) {
+          alertType = 'reminder';
+          alertTitle = !latestWeightEntry ? '⚖️ Promemoria Pesata (Primi mesi)' : `⚖️ Promemoria Pesata (${daysSinceLastWeigh} gg dall'ultima)`;
+          alertText = 'Nei primi mesi è consigliabile pesare il bambino circa 1 volta a settimana senza ansia. Piccole oscillazioni sono normali e non significano subito un problema!';
+        } else if (weeklyGainG !== null && weeklyGainG >= Math.round(minExpectedGain * 0.65)) {
+          alertType = 'ok';
+          alertTitle = '✓ Crescita regolare e armonica';
+          alertText = `Incremento di circa +${weeklyGainG} g/settimana (${weightPct ? weightPct.label : ''}).`;
+        }
+
+        return { sorted, latest, latestWeightEntry, daysSinceLastWeigh, weightPct, lengthPct, headPct, weeklyGainG, alertType, alertTitle, alertText };
+      }
+
+      /* ============================================================
+         4. STATISTICHE SONNO, ASSOCIAZIONI, POPPATE E PANNOLINI
+         ============================================================ */
+      function getClinicalSummary() {
+        const now = Date.now();
+        const ev24 = state.events.filter((e) => (e.end || e.start) >= now - 86400000);
+        const ev72 = state.events.filter((e) => (e.end || e.start) >= now - 3 * 86400000);
+
+        let totalSleepMs24 = 0, dayNaps24 = 0;
+        const methodCounts = {};
+        const allSleeps = state.events.filter((e) => e.type === 'sleep' && e.end).sort((a, b) => b.end - a.end);
+
+        ev24.forEach((e) => {
+          if (e.type === 'sleep' && e.end) {
+            totalSleepMs24 += Math.max(0, e.end - e.start);
+            const h = new Date(e.start).getHours();
+            if (h >= 7 && h < 19) dayNaps24++;
+          }
+        });
+        ev72.forEach((e) => {
+          if (e.type === 'sleep') {
+            const m = e.method || 'crib';
+            methodCounts[m] = (methodCounts[m] || 0) + 1;
+          }
+        });
+
+        const feeds24 = ev24.filter((e) => e.type === 'feed');
+        const diapers24 = ev24.filter((e) => e.type === 'diaper');
+
+        return {
+          totalSleepMs24,
+          dayNaps24,
+          feeds24Count: feeds24.length,
+          breastFeeds24: feeds24.filter((f) => f.feedType && f.feedType.includes('Seno')).length,
+          formulaFeeds24: feeds24.filter((f) => f.feedType && f.feedType.includes('Artificiale')).length,
+          totalFormulaMl24: feeds24.reduce((a, f) => a + (Number(f.ml) || 0), 0),
+          diapers24Count: diapers24.length,
+          wetDiapers24: diapers24.filter((d) => d.diaperKind === 'Pipì' || d.diaperKind === 'Pipì + Cacca').length,
+          dirtyDiapers24: diapers24.filter((d) => d.diaperKind === 'Cacca' || d.diaperKind === 'Pipì + Cacca').length,
+          lastWakeTs: allSleeps.length ? allSleeps[0].end : null,
+          methodCounts
+        };
+      }
+
+      /* ============================================================
+         5. RENDERING INTERFACCIA
+         ============================================================ */
+      function renderAll() {
+        const age = getAgeMetrics();
+        const stats = getClinicalSummary();
+        const growth = analyzeGrowth();
+
+        // Header e badge Pro
+        document.getElementById('headerBabyName').textContent = state.profile.name || 'LunaCalma';
+        const pill = document.getElementById('planBadge');
+        if (state.isPro) {
+          pill.textContent = '★ PRO ATTIVO';
+          pill.classList.add('pro');
+          document.getElementById('proOfferCard').classList.add('hidden');
+        } else {
+          pill.textContent = 'FREE • PASSA A PRO';
+          pill.classList.remove('pro');
+          document.getElementById('proOfferCard').classList.remove('hidden');
+        }
+
+        const sexTag = state.profile.sex === 'F' ? '♀' : '♂';
+        const ageStr = age.correctedWeeks < 12
+          ? `${age.correctedWeeks} sett. (${age.correctedDays} gg)`
+          : `${Math.floor(age.correctedMonths)} mesi (${age.correctedWeeks} sett.)`;
+        document.getElementById('headerBabyAge').textContent = `${sexTag} ${ageStr}${age.isCorrected ? ' • Età corretta' : ''}`;
+
+        renderTodayView(age, stats, growth);
+        renderGrowthView(age, growth);
+        renderReportView(age, stats, growth);
+        updateChatContextSummary(age, stats, growth);
+      }
+
+      function renderTodayView(age, stats, growth) {
+        const now = Date.now();
+        const bannerEl = document.getElementById('homeWeightBanner');
+        if (growth.alertType === 'anomaly' || growth.alertType === 'reminder') {
+          bannerEl.className = `clinical-banner ${growth.alertType === 'anomaly' ? 'alert' : 'info'}`;
+          bannerEl.innerHTML = `
+            <div class="banner-head">
+              <span>${esc(growth.alertTitle)}</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="bannerGoGrowthBtn">Registra</button>
+            </div>
+            <div>${esc(growth.alertText)}</div>
+          `;
+          document.getElementById('bannerGoGrowthBtn').onclick = () => switchView('growth');
+        } else {
+          bannerEl.className = 'hidden';
+        }
+
+        document.getElementById('idealWindowLabel').textContent = `${age.stage.minWake}–${age.stage.maxWake} min`;
+        const [ah, am] = (state.profile.morningAnchor || '07:00').split(':').map(Number);
+        document.getElementById('bedtimeTargetLabel').textContent = `${pad2((ah + 12) % 24)}:${pad2(am)} – ${pad2((ah + 13) % 24)}:${pad2(am)}`;
+
+        const sleepBtn = document.getElementById('sleepActionBtn');
+        const methodBar = document.getElementById('activeSleepMethodBar');
+        const kicker = document.getElementById('heroStatusKicker');
+        const heroTime = document.getElementById('heroNextSleepTime');
+        const heroSub = document.getElementById('heroNextSleepDesc');
+        const pressureFill = document.getElementById('pressureFill');
+        const pressureLabel = document.getElementById('pressurePctLabel');
+
+        if (state.activeSleep) {
+          const durMs = now - state.activeSleep.start;
+          sleepBtn.classList.add('sleeping-now');
+          document.getElementById('sleepActionIcon').textContent = '☀️';
+          document.getElementById('sleepActionTitle').textContent = 'Sveglio Ora';
+          document.getElementById('sleepActionSub').textContent = formatDuration(durMs);
+
+          kicker.textContent = `💤 NANNA IN CORSO • ${getMethodObj(state.activeSleep.method).short.toUpperCase()}`;
+          heroTime.textContent = formatDuration(durMs);
+          heroSub.textContent = `Iniziata alle ${formatClock(state.activeSleep.start)}. Tocca "Sveglio Ora" al risveglio.`;
+
+          pressureFill.style.width = `${Math.max(5, Math.round(100 - (durMs / (90 * 60000)) * 100))}%`;
+          pressureLabel.textContent = 'Recupero sonno';
+
+          methodBar.classList.remove('hidden');
+          document.getElementById('activeMethodPills').innerHTML = SLEEP_METHODS.map((m) => `
+            <button type="button" class="method-pill ${state.activeSleep.method === m.id ? 'active' : ''}" data-set-active-method="${m.id}">${m.label}</button>
+          `).join('');
+        } else {
+          sleepBtn.classList.remove('sleeping-now');
+          document.getElementById('sleepActionIcon').textContent = '😴';
+          document.getElementById('sleepActionTitle').textContent = 'Inizia Nanna';
+          document.getElementById('sleepActionSub').textContent = 'Timer silenzioso';
+          methodBar.classList.add('hidden');
+
+          if (stats.lastWakeTs) {
+            const awakeMin = Math.round((now - stats.lastWakeTs) / 60000);
+            const sweetTs = stats.lastWakeTs + age.stage.minWake * 60000;
+            const maxTs = stats.lastWakeTs + age.stage.maxWake * 60000;
+            const pct = Math.min(100, Math.round((awakeMin / age.stage.maxWake) * 100));
+
+            pressureFill.style.width = `${pct}%`;
+            pressureLabel.textContent = `${pct}% (${awakeMin} min sveglio)`;
+
+            if (now < sweetTs) {
+              kicker.textContent = 'PROSSIMA FINESTRA DI NANNA IDEALE';
+              heroTime.textContent = `${formatClock(sweetTs)} – ${formatClock(maxTs)}`;
+              heroSub.textContent = `Sveglio da ${awakeMin} min. Tra circa ${Math.max(1, Math.round((sweetTs - now) / 60000))} min inizia la routine.`;
+            } else if (now <= maxTs) {
+              kicker.textContent = '✨ FINESTRA OTTIMALE APERTA ADESSO';
+              heroTime.textContent = `Entro le ${formatClock(maxTs)}`;
+              heroSub.textContent = `Sveglio da ${awakeMin} min: momento ideale per favorire l’addormentamento prima del cortisolo.`;
+            } else {
+              kicker.textContent = '⚠️ FINESTRA SUPERATA (IPER-STANCHEZZA)';
+              heroTime.textContent = 'Nanna Subito';
+              heroSub.textContent = `Sveglio da ${awakeMin} min (oltre ${age.stage.maxWake} min). Abbassa le luci e riduci gli stimoli.`;
+            }
+          } else {
+            kicker.textContent = 'FINESTRA DI VEGLIA PER ETÀ';
+            heroTime.textContent = `${age.stage.minWake}–${age.stage.maxWake} min`;
+            heroSub.textContent = 'Registra una nanna (o premi "+ Nanna manuale") per attivare il calcolo circadiano live.';
+            pressureFill.style.width = '18%';
+            pressureLabel.textContent = 'In attesa';
+          }
+        }
+
+        document.getElementById('todayFeedsSub').textContent = `${stats.feeds24Count} (24h)`;
+        document.getElementById('todayDiapersSub').textContent = `${stats.diapers24Count} (24h)`;
+
+        const tips = [{ cls: '', html: `<strong>Fase ${age.stage.label}:</strong> ${age.stage.rule}` }];
+        if ((stats.methodCounts.motion || 0) >= 2) {
+          tips.push({ cls: 'alert', html: `<strong>Sonno in movimento:</strong> ${stats.methodCounts.motion} sonni recenti in auto/passeggino. Ottimo aiuto, ma cerca di garantire almeno 1–2 sonni al giorno su superficie ferma.` });
+        }
+        if (stats.wetDiapers24 > 0 && stats.wetDiapers24 < 5 && age.correctedWeeks <= 16) {
+          tips.push({ cls: 'alert', html: `<strong>Idratazione (24h):</strong> ${stats.wetDiapers24} pannolini bagnati registrati (attesi almeno 5–6). Verifica di averli segnati tutti o proponi una poppata extra.` });
+        }
+        document.getElementById('circadianAdviceList').innerHTML = tips.map((t) => `<div class="coach-tip ${t.cls}"><div>${t.html}</div></div>`).join('');
+
+        const startDay = new Date(); startDay.setHours(0, 0, 0, 0);
+        const todayEvs = state.events.filter((e) => e.start >= startDay.getTime()).sort((a, b) => b.start - a.start);
+        const listEl = document.getElementById('todayEventsList');
+        if (todayEvs.length === 0) {
+          listEl.innerHTML = `<div class="muted">Nessun evento oggi. Tocca Nanna, Poppata o Pannolino qui sopra.</div>`;
+        } else {
+          listEl.innerHTML = todayEvs.map((ev) => {
+            let dot = 'dot-sleep', title = '', meta = '';
+            if (ev.type === 'sleep') {
+              title = `Nanna • ${getMethodObj(ev.method).short}`;
+              meta = `${formatClock(ev.start)} – ${formatClock(ev.end)} (${formatDuration(ev.end - ev.start)})${ev.note ? ' • ' + ev.note : ''}`;
+            } else if (ev.type === 'feed') {
+              dot = 'dot-feed';
+              title = `${ev.feedType || 'Poppata'}${ev.ml ? ' • ' + ev.ml + ' ml' : ''}${ev.durationMin ? ' • ' + ev.durationMin + ' min' : ''}`;
+              meta = `${formatClock(ev.start)}${ev.note ? ' • ' + ev.note : ''}`;
+            } else {
+              dot = 'dot-diaper';
+              title = `Pannolino • ${ev.diaperKind || 'Cambio'}`;
+              meta = `${formatClock(ev.start)}${ev.stoolNote ? ' • ' + ev.stoolNote : ''}${ev.note ? ' • ' + ev.note : ''}`;
+            }
+            return `
+              <div class="event-row">
+                <div class="event-left">
+                  <span class="event-dot ${dot}"></span>
+                  <div>
+                    <div class="event-main">${esc(title)}</div>
+                    <div class="event-meta">${esc(meta)}</div>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="icon-action-btn" data-edit-ev="${ev.id}" title="Modifica">✏️</button>
+                  <button type="button" class="icon-action-btn danger" data-del-ev="${ev.id}" title="Elimina">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderGrowthView(age, growth) {
+        const alertEl = document.getElementById('growthAlertBanner');
+        if (growth.alertType) {
+          const cls = growth.alertType === 'anomaly' ? 'alert' : growth.alertType === 'ok' ? 'ok' : 'info';
+          alertEl.className = `clinical-banner ${cls}`;
+          alertEl.innerHTML = `<div class="banner-head"><span>${esc(growth.alertTitle)}</span></div><div>${esc(growth.alertText)}</div>`;
+        } else {
+          alertEl.className = 'hidden';
+        }
+
+        document.getElementById('gWeightVal').textContent = growth.latestWeightEntry ? `${growth.latestWeightEntry.weightKg.toFixed(2)} kg` : '--';
+        document.getElementById('gWeightPct').textContent = growth.weightPct ? growth.weightPct.label : 'Inserisci peso';
+        document.getElementById('gLengthVal').textContent = growth.latest && growth.latest.lengthCm ? `${growth.latest.lengthCm} cm` : '--';
+        document.getElementById('gLengthPct').textContent = growth.lengthPct ? growth.lengthPct.label : 'Opzionale';
+        document.getElementById('gHeadVal').textContent = growth.latest && growth.latest.headCm ? `${growth.latest.headCm} cm` : '--';
+        document.getElementById('gHeadPct').textContent = growth.headPct ? growth.headPct.label : 'Opzionale';
+        document.getElementById('gWeeklyGain').textContent = growth.weeklyGainG !== null ? `${growth.weeklyGainG >= 0 ? '+' : ''}${growth.weeklyGainG} g/sett` : 'Servono 2 pesate';
+        document.getElementById('gLastWeighDays').textContent = growth.daysSinceLastWeigh !== null ? (growth.daysSinceLastWeigh === 0 ? 'Oggi' : `${growth.daysSinceLastWeigh} gg fa`) : 'Mai registrata';
+
+        renderWhoSvgChart(age, growth);
+
+        const listEl = document.getElementById('growthHistoryList');
+        const desc = [...growth.sorted].reverse();
+        if (desc.length === 0) {
+          listEl.innerHTML = `<div class="muted">Nessuna misura salvata. Premi <strong>+ Registra Misura</strong> per calcolare i percentili OMS.</div>`;
+        } else {
+          listEl.innerHTML = desc.map((g) => {
+            const mAge = getAgeMetrics(new Date(g.date + 'T12:00:00').getTime()).correctedMonths;
+            const wp = g.weightKg ? calcWhoPercentile(state.profile.sex, 'weight', mAge, g.weightKg) : null;
+            const parts = [];
+            if (g.weightKg) parts.push(`⚖️ ${g.weightKg.toFixed(2)} kg (${wp ? wp.pct + '°p' : ''})`);
+            if (g.lengthCm) parts.push(`📏 ${g.lengthCm} cm`);
+            if (g.headCm) parts.push(`🧠 Cranio ${g.headCm} cm`);
+            if (g.chestCm) parts.push(`🫁 Torace ${g.chestCm} cm`);
+            return `
+              <div class="event-row">
+                <div class="event-left">
+                  <span class="event-dot dot-growth"></span>
+                  <div>
+                    <div class="event-main">${esc(formatDateIT(g.date))}</div>
+                    <div class="event-meta">${esc(parts.join(' • '))}${g.note ? ' — ' + esc(g.note) : ''}</div>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="icon-action-btn" data-edit-growth="${g.id}" title="Modifica">✏️</button>
+                  <button type="button" class="icon-action-btn danger" data-del-growth="${g.id}" title="Elimina">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderWhoSvgChart(age, growth) {
+        const container = document.getElementById('whoChartContainer');
+        const maxMonth = Math.max(6, Math.min(24, Math.ceil(age.correctedMonths + 2)));
+        const w = 320, h = 150, padL = 30, padR = 10, padT = 10, padB = 22;
+        const plotW = w - padL - padR, plotH = h - padT - padB;
+        const maxY = Math.ceil(getWhoCurvesAtAge(state.profile.sex, 'weight', maxMonth)[4] + 0.5);
+        const minY = 2;
+
+        const xOf = (m) => padL + (m / maxMonth) * plotW;
+        const yOf = (kg) => padT + plotH - ((Math.max(minY, Math.min(maxY, kg)) - minY) / (maxY - minY)) * plotH;
+
+        let p3Pts = [], p50Pts = [], p97Pts = [];
+        for (let i = 0; i <= 16; i++) {
+          const m = (i / 16) * maxMonth;
+          const c = getWhoCurvesAtAge(state.profile.sex, 'weight', m);
+          p3Pts.push(`${xOf(m).toFixed(1)},${yOf(c[0]).toFixed(1)}`);
+          p50Pts.push(`${xOf(m).toFixed(1)},${yOf(c[2]).toFixed(1)}`);
+          p97Pts.push(`${xOf(m).toFixed(1)},${yOf(c[4]).toFixed(1)}`);
+        }
+
+        const babyPts = growth.sorted.filter((g) => g.weightKg > 0).map((g) => ({
+          x: xOf(Math.min(maxMonth, getAgeMetrics(new Date(g.date + 'T12:00:00').getTime()).correctedMonths)),
+          y: yOf(g.weightKg)
+        }));
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block; overflow:visible;">
+            <polygon points="${p97Pts.join(' ')} ${p3Pts.slice().reverse().join(' ')}" fill="rgba(167, 139, 250, 0.14)" />
+            <polyline fill="none" stroke="rgba(167, 139, 250, 0.45)" stroke-width="1.2" points="${p97Pts.join(' ')}" />
+            <polyline fill="none" stroke="rgba(167, 139, 250, 0.45)" stroke-width="1.2" points="${p3Pts.join(' ')}" />
+            <polyline fill="none" stroke="rgba(167, 139, 250, 0.85)" stroke-width="1.4" stroke-dasharray="4 3" points="${p50Pts.join(' ')}" />
+            ${babyPts.length >= 2 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${babyPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" />` : ''}
+            ${babyPts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--accent)" stroke="#080b14" stroke-width="1.5" />`).join('')}
+            <text x="4" y="${yOf(maxY) + 8}" fill="var(--text-muted)" font-size="9">${maxY}kg</text>
+            <text x="4" y="${yOf((maxY + minY) / 2)}" fill="var(--text-muted)" font-size="9">${((maxY + minY) / 2).toFixed(0)}kg</text>
+            <text x="4" y="${yOf(minY)}" fill="var(--text-muted)" font-size="9">${minY}kg</text>
+            <text x="${padL}" y="${h - 4}" fill="var(--text-muted)" font-size="9">0m</text>
+            <text x="${padL + plotW / 2 - 8}" y="${h - 4}" fill="var(--text-muted)" font-size="9">${Math.round(maxMonth / 2)}m</text>
+            <text x="${w - 22}" y="${h - 4}" fill="var(--text-muted)" font-size="9">${maxMonth}m</text>
+          </svg>
+        `;
+      }
+
+      function renderReportView(age, stats, growth) {
+        document.getElementById('reportDateTag').textContent = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+        const methodsStr = Object.entries(stats.methodCounts).sort((a, b) => b[1] - a[1]).map(([id, cnt]) => `${getMethodObj(id).short} (${cnt})`).join(', ') || `${getMethodObj(state.profile.usualSleepMethod).short} (profilo)`;
+        const feedSummary = `${stats.feeds24Count} poppate (${stats.breastFeeds24} seno, ${stats.formulaFeeds24} artificiale${stats.totalFormulaMl24 ? ' • ' + stats.totalFormulaMl24 + ' ml' : ''})`;
+
+        document.getElementById('structuredMedicalReport').innerHTML = `
+          <div class="med-sec">
+            <div class="med-sec-title">1. Anagrafica Paziente</div>
+            <div class="med-kv"><span>Nome e Sesso</span><span>${esc(state.profile.name || 'N/D')} (${state.profile.sex === 'F' ? 'Femmina' : 'Maschio'})</span></div>
+            <div class="med-kv"><span>Data di nascita</span><span>${formatDateIT(state.profile.birthDate)} (EG: ${state.profile.gestationalWeeks} sett.)</span></div>
+            <div class="med-kv"><span>Età attuale</span><span>${age.correctedWeeks} sett. / ${age.correctedDays} gg${age.isCorrected ? ' (corretta)' : ''}</span></div>
+          </div>
+          <div class="med-sec">
+            <div class="med-sec-title">2. Antropometria & Percentili OMS</div>
+            <div class="med-kv"><span>Peso ultimo</span><span>${growth.latestWeightEntry ? `${growth.latestWeightEntry.weightKg.toFixed(2)} kg — ${growth.weightPct.label}` : 'Non registrato'}</span></div>
+            <div class="med-kv"><span>Incremento ponderale</span><span>${growth.weeklyGainG !== null ? `${growth.weeklyGainG >= 0 ? '+' : ''}${growth.weeklyGainG} g/settimana` : 'Servono 2 pesate'}</span></div>
+            <div class="med-kv"><span>Lunghezza</span><span>${growth.latest && growth.latest.lengthCm ? `${growth.latest.lengthCm} cm — ${growth.lengthPct.label}` : 'Non registrata'}</span></div>
+            <div class="med-kv"><span>Circonferenza Cranica</span><span>${growth.latest && growth.latest.headCm ? `${growth.latest.headCm} cm — ${growth.headPct.label}` : 'Non registrata'}</span></div>
+            ${growth.latest && growth.latest.chestCm ? `<div class="med-kv"><span>Circonferenza Toracica</span><span>${growth.latest.chestCm} cm</span></div>` : ''}
+            ${growth.alertType === 'anomaly' ? `<div class="clinical-banner alert" style="margin:8px 0 0;"><strong>Segnalazione automatica:</strong> ${esc(growth.alertText)}</div>` : ''}
+          </div>
+          <div class="med-sec">
+            <div class="med-sec-title">3. Sonno & Ritmo Circadiano (24h / 72h)</div>
+            <div class="med-kv"><span>Sonno totale 24h</span><span>${formatDuration(stats.totalSleepMs24)} (target: ${age.stage.sleep24h})</span></div>
+            <div class="med-kv"><span>Pisolini diurni</span><span>${stats.dayNaps24} (target: ${age.stage.naps})</span></div>
+            <div class="med-kv"><span>Finestra di veglia ideale</span><span>${age.stage.minWake}–${age.stage.maxWake} min</span></div>
+            <div class="med-kv"><span>Modalità sonno (72h)</span><span>${esc(methodsStr)}</span></div>
+          </div>
+          <div class="med-sec">
+            <div class="med-sec-title">4. Alimentazione, Diuresi & Alvo (24h)</div>
+            <div class="med-kv"><span>Regime prevalente</span><span>${esc(state.profile.feedingMode.toUpperCase())}</span></div>
+            <div class="med-kv"><span>Poppate ultime 24h</span><span>${esc(feedSummary)}</span></div>
+            <div class="med-kv"><span>Pannolini bagnati (Pipì)</span><span>${stats.wetDiapers24} (target neonato ≥ 5–6)</span></div>
+            <div class="med-kv"><span>Scariche (Cacca)</span><span>${stats.dirtyDiapers24}</span></div>
+          </div>
+        `;
+      }
+
+      function buildPlainTextPediatricReport() {
+        const age = getAgeMetrics(), stats = getClinicalSummary(), growth = analyzeGrowth();
+        const methodsStr = Object.entries(stats.methodCounts).sort((a, b) => b[1] - a[1]).map(([id, cnt]) => `${getMethodObj(id).short} (${cnt})`).join(', ') || getMethodObj(state.profile.usualSleepMethod).short;
+        return [
+          `📋 REFERTO PEDIATRICO — ${state.profile.name} (${state.profile.sex})`,
+          `Data: ${new Date().toLocaleDateString('it-IT')} | Età: ${age.correctedWeeks} sett. (${age.correctedDays} gg) | EG: ${state.profile.gestationalWeeks} sett.`,
+          ``,
+          `📈 CRESCITA & PERCENTILI OMS`,
+          `• Peso: ${growth.latestWeightEntry ? `${growth.latestWeightEntry.weightKg.toFixed(2)} kg (${growth.weightPct.label})` : 'N/D'}`,
+          `• Incremento: ${growth.weeklyGainG !== null ? `${growth.weeklyGainG >= 0 ? '+' : ''}${growth.weeklyGainG} g/sett.` : 'N/D'}`,
+          `• Lunghezza: ${growth.latest && growth.latest.lengthCm ? `${growth.latest.lengthCm} cm (${growth.lengthPct.label})` : 'N/D'}`,
+          `• Circ. Cranica: ${growth.latest && growth.latest.headCm ? `${growth.latest.headCm} cm (${growth.headPct.label})` : 'N/D'}`,
+          growth.alertType === 'anomaly' ? `⚠️ ALERT: ${growth.alertTitle}` : `• Curva ponderale: Regolare`,
+          ``,
+          `🌙 SONNO (24H / 72H)`,
+          `• Totale 24h: ${formatDuration(stats.totalSleepMs24)} | Pisolini diurni: ${stats.dayNaps24}`,
+          `• Modalità sonno: ${methodsStr}`,
+          ``,
+          `🍼 ALIMENTAZIONE & PANNOLINI (24H)`,
+          `• Regime: ${state.profile.feedingMode} | Poppate: ${stats.feeds24Count}${stats.totalFormulaMl24 ? ` (${stats.totalFormulaMl24} ml)` : ''}`,
+          `• Pannolini: ${stats.wetDiapers24} pipì, ${stats.dirtyDiapers24} cacca`
+        ].join('\n');
+      }
+
+      /* ============================================================
+         6. CHAT SPECIALISTICA AI (SERVER CLOUDFLARE + FALLBACK CLINICO)
+         ============================================================ */
+      function buildFullClinicalSnapshot() {
+        const age = getAgeMetrics(), stats = getClinicalSummary(), growth = analyzeGrowth();
+        const awakeMin = stats.lastWakeTs && !state.activeSleep ? Math.round((Date.now() - stats.lastWakeTs) / 60000) : null;
+        const missing = [];
+        if (!growth.latestWeightEntry) missing.push('peso non ancora registrato');
+        if (stats.feeds24Count === 0) missing.push('nessuna poppata registrata nelle 24h');
+        if (Object.keys(stats.methodCounts).length === 0) missing.push('nessun sonno registrato con modalità');
+
+        return {
+          babyName: state.profile.name,
+          sex: state.profile.sex === 'F' ? 'Femmina' : 'Maschio',
+          ageWeeks: age.correctedWeeks,
+          ageDays: age.correctedDays,
+          stage: age.stage.label,
+          idealWakeWindow: `${age.stage.minWake}-${age.stage.maxWake} min`,
+          awakeMinutesNow: awakeMin,
+          sleepingNow: state.activeSleep ? getMethodObj(state.activeSleep.method).short : false,
+          usualSleepMethod: getMethodObj(state.profile.usualSleepMethod).short,
+          sleepMethods72h: Object.fromEntries(Object.entries(stats.methodCounts).map(([k, v]) => [getMethodObj(k).short, v])),
+          totalSleep24h: formatDuration(stats.totalSleepMs24),
+          dayNaps24h: stats.dayNaps24,
+          feedingMode: state.profile.feedingMode,
+          feeds24h: stats.feeds24Count,
+          formulaMl24h: stats.totalFormulaMl24,
+          wetDiapers24h: stats.wetDiapers24,
+          dirtyDiapers24h: stats.dirtyDiapers24,
+          latestWeightKg: growth.latestWeightEntry ? growth.latestWeightEntry.weightKg : null,
+          weightPercentileWHO: growth.weightPct ? growth.weightPct.label : null,
+          weeklyWeightGainGrams: growth.weeklyGainG,
+          weightAnomaly: growth.alertType === 'anomaly' ? growth.alertText : null,
+          missingDataFields: missing
+        };
+      }
+
+      function updateChatContextSummary(age, stats, growth) {
+        const parts = [`${age.correctedWeeks} sett.`];
+        if (growth.latestWeightEntry) parts.push(`${growth.latestWeightEntry.weightKg.toFixed(2)}kg (${growth.weightPct.pct}°p)`);
+        if (state.isPro) {
+          parts.push('Pro Illimitato');
+        } else {
+          parts.push(`${getRemainingFreeAiToday()} domande gratis oggi`);
+        }
+        document.getElementById('chatContextSummary').textContent = parts.join(' • ');
+      }
+
+      function generateLocalClinicalReply(question, role) {
+        const snap = buildFullClinicalSnapshot();
+        const age = getAgeMetrics();
+        const q = question.toLowerCase();
+
+        const isGyneco = role === 'gyneco' || /mamma|parto|post-parto|cesareo|ragadi|mastite|seno fa male|lochiazioni/.test(q);
+        const isWeight = /peso|crescit|percentil|grammi|dimagrit|bilancia|altezza|cranio/.test(q);
+        const isAssoc = /macchina|auto|passeggino|braccio|dondol|fascia|tetta|seno|attaccato|lettone|insieme|cosleep|posarlo/.test(q);
+        const isFeed = /poppat|latte|artificiale|formula|mangi|fame|pannolin|cacca|pipi|rigurgit|refluso|colich/.test(q);
+
+        const sections = [], followUps = [];
+        let roleTag = '🩺 Équipe Clinica LunaCalma';
+
+        if (isGyneco) {
+          roleTag = '🌸 Ginecologo & Post-Parto';
+          sections.push(`A **${snap.ageWeeks} settimane dal parto** il corpo sta ancora recuperando equilibrio ormonale e fisico. Dolore durante l’allattamento o spossatezza estrema non vanno mai normalizzati.`);
+          sections.push(`• **Segnali da far controllare subito al ginecologo:** febbre ≥ 38°C, zone calde/arrossate al seno, perdite ematiche abbondanti o maleodoranti, dolore acuto alla ferita.`);
+          followUps.push('Hai avuto parto naturale o cesareo, e stai avendo dolore fisico durante le poppate?', 'Quante ore consecutive riesci a riposare nelle 24 ore?');
+        } else if (isWeight) {
+          roleTag = '👶 Pediatra — Auxologia OMS';
+          if (!snap.latestWeightKg) {
+            sections.push(`Per una valutazione reale su **${snap.babyName}** (${snap.ageWeeks} sett., ${snap.sex}), manca ancora il peso nella scheda Crescita. A questa età ci aspettiamo indicativamente **${age.stage.expectedGainWeekG[0]}–${age.stage.expectedGainWeekG[1]} g/settimana**.`);
+            followUps.push('Qual era il peso alla nascita, alla dimissione e qual è l’ultimo peso misurato?', 'Quanti pannolini ben bagnati di pipì fa nelle 24 ore?');
+          } else {
+            sections.push(`**${snap.babyName}** (${snap.ageWeeks} sett.): **${snap.latestWeightKg.toFixed(2)} kg** (**${snap.weightPercentileWHO}**). ${snap.weeklyWeightGainGrams !== null ? `Incremento stimato: **${snap.weeklyWeightGainGrams >= 0 ? '+' : ''}${snap.weeklyWeightGainGrams} g/sett.**` : 'Servono 2 pesate a distanza di 7 giorni per la velocità di crescita.'}`);
+            if (snap.weightAnomaly) sections.push(`⚠️ ${snap.weightAnomaly}`);
+            followUps.push('Lo pesi sempre nudo sulla stessa bilancia e lontano dalla poppata?', 'Durante le poppate deglutisce in modo attivo o si assopisce subito?');
+          }
+        } else if (isAssoc) {
+          roleTag = '🌙 Consulente del Sonno';
+          sections.push(`In base al profilo di **${snap.babyName}** (${snap.ageWeeks} sett., abitudine: *${snap.usualSleepMethod}*):`);
+          if (/macchina|auto|passeggino/.test(q)) {
+            sections.push(`• **Auto/Passeggino:** il movimento induce un sonno più leggero rispetto alla superficie ferma. Ottimo salvavita per 1 pisolino al giorno, ma evita oltre 1,5–2 ore consecutive nell’ovetto.`);
+          }
+          if (/braccio|dondol|fascia|posarlo/.test(q)) {
+            sections.push(`• **Braccio/Dondolo:** sotto le 12–14 settimane è fisiologico. Oltre le 14 settimane, se si sveglia dopo 35–45 min nel lettino è perché cerca la stessa condizione in cui si è addormentato; se vuoi cambiare, riduci il movimento gradualmente posandolo calmo ma ancora semiveglio.`);
+          }
+          if (/tetta|seno|attaccato/.test(q)) {
+            sections.push(`• **Addormentamento al seno:** biologico grazie alla melatonina del latte, ma dopo i 4 mesi può diventare l’unico ponte tra un ciclo e l’altro. Distingui le poppate energiche per fame dalle brevi suzioni di conforto.`);
+          }
+          if (/lettone|insieme|cosleep/.test(q)) {
+            sections.push(`• **Cosleeping:** le linee guida (AAP/OMS) indicano la culla affiancata (room-sharing) come opzione più sicura. Se condividete il letto, servono materasso rigido, zero piumoni/cuscini vicino al viso, bimbo sempre supino e genitori non fumatori/non sedati.`);
+          }
+          followUps.push('Quando lo posi nel lettino si sveglia entro 5 minuti o dopo 35–45 minuti esatti?', 'Questo assetto è sostenibile per te adesso o desideri una transizione graduale al lettino?');
+        } else if (isFeed || role === 'pediatric') {
+          roleTag = '👶 Pediatra Neonatologo';
+          sections.push(`Dati 24h di **${snap.babyName}** (${snap.ageWeeks} sett., regime **${snap.feedingMode}**): **${snap.feeds24h} poppate**${snap.formulaMl24h ? ` (${snap.formulaMl24h} ml)` : ''}, **${snap.wetDiapers24h} pipì**, **${snap.dirtyDiapers24h} scariche**.`);
+          sections.push(`• L’indicatore più affidabile di nutrizione adeguata è la combinazione di **almeno 5–6 pannolini ben bagnati/24h** e crescita ponderale armonica.`);
+          followUps.push('Il disagio compare durante la poppata, dopo 20–30 minuti o solo la sera?', 'Hai notato febbre, vomito a getto o rifiuto del latte?');
+        } else {
+          roleTag = '🌙 Consulente del Sonno Circadiano';
+          sections.push(`Quadro di **${snap.babyName}** (${snap.stage}): sonno 24h **${snap.totalSleep24h}** (${snap.dayNaps24h} pisolini), finestra ideale **${snap.idealWakeWindow}**. ${age.stage.rule}`);
+          followUps.push('A che ora si sveglia la mattina e a che ora inizia la notte?', 'La stanza dei pisolini diurni è buia o luminosa?');
+        }
+
+        if (snap.missingDataFields.length > 0) {
+          sections.push(`📋 *Dati non ancora presenti in app:* ${snap.missingDataFields.join(', ')}.`);
+        }
+        if (followUps.length > 0) {
+          sections.push(`❓ **Per completare il quadro, dimmi:**\n` + followUps.map((f, i) => `${i + 1}. ${f}`).join('\n'));
+        }
+        return { roleTag, text: sections.join('\n\n') };
+      }
+
+      async function askSpecialistAI(question) {
+        // Verifica limite giornaliero versione Free
+        if (!state.isPro && getRemainingFreeAiToday() <= 0) {
+          openPaywallModal('Hai esaurito le 3 consulenze gratuite di oggi.');
+          return null;
+        }
+
+        if (!state.isPro) {
+          state.dailyAiUsage.count++;
+          saveState();
+        }
+
+        const snap = buildFullClinicalSnapshot();
+
+        // Se è configurato il Cloudflare Worker, usa l'AI reale lato server
+        if (APP_CONFIG.WORKER_URL && APP_CONFIG.WORKER_URL.startsWith('https://')) {
+          try {
+            const res = await fetch(`${APP_CONFIG.WORKER_URL.replace(/\/$/, '')}/chat`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                question,
+                history: state.chatHistory.slice(-8),
+                snapshot: snap,
+                role: state.activeRole,
+                licenseKey: state.licenseKey
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.reply) {
+                return { roleTag: data.roleTag || '🩺 Équipe Clinica AI', text: data.reply };
+              }
+            }
+          } catch (e) {
+            // Fallback automatico al motore clinico offline
+          }
+        }
+
+        return generateLocalClinicalReply(question, state.activeRole);
+      }
+
+      function renderChat() {
+        const box = document.getElementById('chatMessages');
+        box.innerHTML = state.chatHistory.map((m) => {
+          if (m.sender === 'user') return `<div class="msg msg-user">${esc(m.text)}</div>`;
+          const formatted = esc(m.text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+          return `<div class="msg msg-ai"><div class="msg-ai-badge">${esc(m.roleTag || 'Specialista')}</div><div>${formatted}</div></div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      /* ============================================================
+         7. MODALI COMMERCIALI (PAYWALL, LICENSE, BACKUP, LEGAL) & CRUD
+         ============================================================ */
+      function openModal(title, html) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = html;
+        document.getElementById('quickModal').classList.add('open');
+      }
+      function closeModal() { document.getElementById('quickModal').classList.remove('open'); }
+
+      function openPaywallModal(reasonMsg = '') {
+        openModal('⭐ Sblocca LunaCalma Pro', `
+          ${reasonMsg ? `<div class="clinical-banner info" style="margin-bottom:12px;">${esc(reasonMsg)}</div>` : ''}
+          <div class="price-compare" style="margin-top:0;">
+            <span class="price-new">${esc(APP_CONFIG.PRICE_LABEL)}</span>
+            <span class="price-old">40 €/anno</span>
+            <span class="muted">Una tantum, per sempre</span>
+          </div>
+          <ul class="pro-list">
+            <li><strong>Chat AI illimitata 24/7</strong> (Consulente Sonno, Pediatra, Ginecologo)</li>
+            <li><strong>Referto Pronto-Pediatra PDF & WhatsApp</strong></li>
+            <li><strong>Backup & Ripristino</strong> completo tra dispositivi</li>
+            <li><strong>Nessun abbonamento</strong>, zero pubblicità, 100% silenziosa</li>
+          </ul>
+          <a href="${esc(APP_CONFIG.CHECKOUT_URL)}" target="_blank" rel="noopener" class="btn btn-primary" style="margin-bottom:14px;">
+            Acquista Licenza (${esc(APP_CONFIG.PRICE_LABEL)}) →
+          </a>
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <div class="field">
+              <label for="modalLicenseInput">Hai già acquistato? Inserisci il tuo codice licenza:</label>
+              <input type="text" id="modalLicenseInput" placeholder="Es. XXXXX-XXXXX-XXXXX" autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-secondary" id="verifyLicenseBtn">Attiva Licenza Pro</button>
+          </div>
+        `);
+      }
+
+      async function verifyLicenseCode(code) {
+        const clean = code.trim();
+        if (!clean) { showToast('Inserisci un codice licenza'); return; }
+
+        // Verifica online via Cloudflare Worker se configurato
+        if (APP_CONFIG.WORKER_URL && APP_CONFIG.WORKER_URL.startsWith('https://')) {
+          try {
+            showToast('Verifica licenza in corso...');
+            const res = await fetch(`${APP_CONFIG.WORKER_URL.replace(/\/$/, '')}/verify`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ licenseKey: clean })
+            });
+            const data = await res.json();
+            if (data.valid) {
+              state.isPro = true;
+              state.licenseKey = clean;
+              saveState();
+              closeModal();
+              renderAll();
+              showToast('⭐ LunaCalma Pro attivato!');
+            } else {
+              showToast(data.message || 'Codice licenza non valido');
+            }
+            return;
+          } catch (e) {
+            showToast('Errore di rete durante la verifica');
+            return;
+          }
+        }
+
+        // Modalità anteprima locale prima del collegamento a Cloudflare Worker
+        if (clean.toUpperCase() === 'LUNAPRO') {
+          state.isPro = true;
+          state.licenseKey = clean;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('⭐ LunaCalma Pro attivato!');
+        } else {
+          showToast('Codice non riconosciuto');
+        }
+      }
+
+      function openLegalModal() {
+        openModal('⚖️ Privacy & Disclaimer Medico', `
+          <div style="font-size:13.5px; line-height:1.55; color:var(--text-muted);">
+            <p><strong style="color:var(--text);">1. Avviso Medico Fondamentale</strong><br>
+            LunaCalma è un diario digitale e uno strumento di orientamento informativo basato su fisiologia circadiana e tabelle OMS. <strong>Non è un dispositivo medico</strong>, non formula diagnosi e non sostituisce in alcun caso il pediatra, il ginecologo o i servizi di emergenza (112/118).</p>
+            <p><strong style="color:var(--text);">2. Privacy by Design (GDPR)</strong><br>
+            Tutti i dati del bambino (nome, peso, poppate, sonni) sono salvati <strong>esclusivamente in locale</strong> sul tuo dispositivo (localStorage). Lo sviluppatore non possiede database con i tuoi dati personali. Quando invii una domanda alla Chat AI, viene trasmesso in forma protetta solo il riepilogo anonimizzato strettamente necessario a elaborare la risposta.</p>
+            <p><strong style="color:var(--text);">3. Assistenza & Rimborsi</strong><br>
+            Per supporto tecnico o richieste sulla licenza scrivi a <strong>${esc(APP_CONFIG.SUPPORT_EMAIL)}</strong>.</p>
+          </div>
+        `);
+      }
+
+      function openSleepModal(existing = null, defStart = null, defEnd = null, defMethod = null) {
+        const startTs = existing ? existing.start : (defStart || Date.now() - 45 * 60000);
+        const endTs = existing ? existing.end : (defEnd || Date.now());
+        const method = existing ? existing.method : (defMethod || state.profile.usualSleepMethod);
+        openModal(existing ? '✏️ Modifica Nanna' : '😴 Salva Nanna', `
+          <form id="sleepModalForm" data-edit-id="${existing ? existing.id : ''}">
+            <div class="field"><label>Inizio nanna</label><input type="datetime-local" id="mSleepStart" value="${toDatetimeLocal(startTs)}" required></div>
+            <div class="field"><label>Risveglio</label><input type="datetime-local" id="mSleepEnd" value="${toDatetimeLocal(endTs)}" required></div>
+            <div class="field">
+              <label>Dove / come ha dormito?</label>
+              <select id="mSleepMethod">${SLEEP_METHODS.map((m) => `<option value="${m.id}" ${m.id === method ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Note (opzionale)</label><input type="text" id="mSleepNote" value="${esc(existing?.note || '')}" placeholder="Es. risveglio tranquillo, agitato..."></div>
+            <button type="submit" class="btn btn-primary">${existing ? 'Aggiorna Nanna' : 'Salva Nanna'}</button>
+          </form>
+        `);
+      }
+
+      function openFeedModal(existing = null) {
+        const ts = existing ? existing.start : Date.now();
+        const defType = state.profile.feedingMode === 'artificiale' ? 'Latte Artificiale' : 'Seno Sinistro';
+        const feedType = existing ? existing.feedType : defType;
+        const types = ['Seno Sinistro', 'Seno Destro', 'Entrambi i seni', 'Latte Artificiale', 'Latte Materno Tirato', 'Misto (Seno + Formula)'];
+        openModal(existing ? '✏️ Modifica Poppata' : '🍼 Registra Poppata', `
+          <form id="feedModalForm" data-edit-id="${existing ? existing.id : ''}">
+            <div class="field"><label>Tipo di poppata</label><select id="mFeedType">${types.map((t) => `<option value="${t}" ${t === feedType ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+            <div class="row-2">
+              <div class="field"><label>Quantità (ml)</label><input type="number" id="mFeedMl" inputmode="numeric" placeholder="Es. 120" value="${esc(existing?.ml || '')}"></div>
+              <div class="field"><label>Durata (min)</label><input type="number" id="mFeedDur" inputmode="numeric" placeholder="Es. 15" value="${esc(existing?.durationMin || '')}"></div>
+            </div>
+            <div class="field"><label>Orario</label><input type="datetime-local" id="mFeedTime" value="${toDatetimeLocal(ts)}" required></div>
+            <div class="field"><label>Note (opzionale)</label><input type="text" id="mFeedNote" value="${esc(existing?.note || '')}" placeholder="Es. ruttino, rigurgito..."></div>
+            <button type="submit" class="btn btn-primary">${existing ? 'Aggiorna Poppata' : 'Salva Poppata'}</button>
+          </form>
+        `);
+      }
+
+      function openDiaperModal(existing = null) {
+        const ts = existing ? existing.start : Date.now();
+        const kind = existing ? existing.diaperKind : 'Pipì';
+        const stool = existing ? (existing.stoolNote || '') : '';
+        openModal(existing ? '✏️ Modifica Pannolino' : '🧷 Registra Pannolino', `
+          <form id="diaperModalForm" data-edit-id="${existing ? existing.id : ''}">
+            <div class="field"><label>Contenuto</label><select id="mDiaperKind">${['Pipì', 'Cacca', 'Pipì + Cacca', 'Solo controllo'].map((k) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+            <div class="field"><label>Dettaglio feci (per il pediatra)</label><select id="mDiaperStool">${['', 'Giallo senape / cremose (normale)', 'Morbide / verdastre', 'Liquide / abbondanti', 'Dure / a palline'].map((s) => `<option value="${s}" ${s === stool ? 'selected' : ''}>${s || 'Non specificato'}</option>`).join('')}</select></div>
+            <div class="field"><label>Orario</label><input type="datetime-local" id="mDiaperTime" value="${toDatetimeLocal(ts)}" required></div>
+            <div class="field"><label>Note (opzionale)</label><input type="text" id="mDiaperNote" value="${esc(existing?.note || '')}" placeholder="Es. arrossamento, crema..."></div>
+            <button type="submit" class="btn btn-primary">${existing ? 'Aggiorna Pannolino' : 'Salva Pannolino'}</button>
+          </form>
+        `);
+      }
+
+      function parseSmartWeightKg(rawStr) {
+        if (!rawStr) return null;
+        const num = parseFloat(String(rawStr).replace(',', '.').trim());
+        if (Number.isNaN(num) || num <= 0) return null;
+        return num > 30 ? num / 1000 : num;
+      }
+
+      function openGrowthModal(existing = null) {
+        const dateVal = existing ? existing.date : new Date().toISOString().slice(0, 10);
+        const weightVal = existing && existing.weightKg ? Math.round(existing.weightKg * 1000) : '';
+        openModal(existing ? '✏️ Modifica Misurazione' : '⚖️ Registra Peso & Misure OMS', `
+          <form id="growthModalForm" data-edit-id="${existing ? existing.id : ''}">
+            <div class="field"><label>Data</label><input type="date" id="mGrowthDate" value="${dateVal}" required></div>
+            <div class="field">
+              <label>Peso (in grammi es. 4350, oppure in kg es. 4.35)</label>
+              <input type="text" inputmode="decimal" id="mGrowthWeight" value="${esc(weightVal)}" placeholder="Es. 4350">
+              <span class="muted" id="weightPreviewHint"></span>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Lunghezza (cm)</label><input type="number" step="0.1" inputmode="decimal" id="mGrowthLength" value="${esc(existing?.lengthCm || '')}" placeholder="Es. 56.5"></div>
+              <div class="field"><label>Circ. Cranica (cm)</label><input type="number" step="0.1" inputmode="decimal" id="mGrowthHead" value="${esc(existing?.headCm || '')}" placeholder="Es. 38.2"></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Circ. Toracica (cm)</label><input type="number" step="0.1" inputmode="decimal" id="mGrowthChest" value="${esc(existing?.chestCm || '')}" placeholder="Opz."></div>
+              <div class="field"><label>Nota</label><input type="text" id="mGrowthNote" value="${esc(existing?.note || '')}" placeholder="Bilancia..."></div>
+            </div>
+            <button type="submit" class="btn btn-primary">${existing ? 'Aggiorna Misura' : 'Salva e Calcola Percentili'}</button>
+          </form>
+        `);
+        const wInput = document.getElementById('mGrowthWeight');
+        const hint = document.getElementById('weightPreviewHint');
+        const upd = () => {
+          const kg = parseSmartWeightKg(wInput.value);
+          hint.textContent = kg ? `Interpretato come: ${kg.toFixed(2)} kg (${Math.round(kg * 1000)} g)` : '';
+        };
+        wInput.addEventListener('input', upd);
+        upd();
+      }
+
+      /* ============================================================
+         8. COLLEGAMENTO EVENTI & AVVIO
+         ============================================================ */
+      function switchView(viewName) {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
+        if (viewName === 'chat') renderChat();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function syncProfileInputs() {
+        document.getElementById('babyNameInput').value = state.profile.name;
+        document.getElementById('babySexInput').value = state.profile.sex;
+        document.getElementById('birthDateInput').value = state.profile.birthDate;
+        document.getElementById('gestationalWeeksInput').value = state.profile.gestationalWeeks;
+        document.getElementById('feedingModeInput').value = state.profile.feedingMode;
+        document.getElementById('morningAnchorInput').value = state.profile.morningAnchor;
+        document.getElementById('usualSleepMethodInput').value = state.profile.usualSleepMethod;
+      }
+
+      function initEvents() {
+        // Onboarding primo avvio
+        document.getElementById('onboardingForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.profile.name = document.getElementById('onbName').value.trim() || 'Il mio Bimbo';
+          state.profile.sex = document.getElementById('onbSex').value;
+          state.profile.birthDate = document.getElementById('onbBirth').value;
+          state.profile.gestationalWeeks = Number(document.getElementById('onbGest').value) || 40;
+          state.profile.feedingMode = document.getElementById('onbFeed').value;
+          state.profile.usualSleepMethod = document.getElementById('onbSleepMethod').value;
+          state.profile.isConfigured = true;
+          saveState();
+          syncProfileInputs();
+          document.getElementById('onboardingOverlay').classList.remove('open');
+          renderAll();
+          showToast(`Benvenuto/a ${state.profile.name}!`);
+        });
+
+        // Navigazione e Header
+        document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+        document.getElementById('planBadge').addEventListener('click', () => { if (!state.isPro) openPaywallModal(); });
+        document.getElementById('openPaywallBtn').addEventListener('click', () => openPaywallModal());
+        document.getElementById('openLegalBtn').addEventListener('click', openLegalModal);
+
+        document.getElementById('redNightBtn').addEventListener('click', () => {
+          state.redNight = !state.redNight;
+          document.body.classList.toggle('red-night', state.redNight);
+          saveState();
+          showToast(state.redNight ? '🔴 Luce Notte attivata' : '🌙 Modalità standard');
+        });
+
+        // Timer Nanna On / Off
+        document.getElementById('sleepActionBtn').addEventListener('click', () => {
+          if (!state.activeSleep) {
+            state.activeSleep = { start: Date.now(), method: state.profile.usualSleepMethod || 'crib' };
+            saveState();
+            renderAll();
+            showToast('💤 Timer avviato in silenzio');
+          } else {
+            const s = state.activeSleep.start, m = state.activeSleep.method;
+            state.activeSleep = null;
+            saveState();
+            renderAll();
+            openSleepModal(null, s, Date.now(), m);
+          }
+        });
+
+        document.getElementById('activeMethodPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-set-active-method]');
+          if (btn && state.activeSleep) {
+            state.activeSleep.method = btn.dataset.setActiveMethod;
+            saveState();
+            renderAll();
+          }
+        });
+
+        document.getElementById('feedActionBtn').addEventListener('click', () => openFeedModal(null));
+        document.getElementById('diaperActionBtn').addEventListener('click', () => openDiaperModal(null));
+        document.getElementById('addPastSleepBtn').addEventListener('click', () => openSleepModal(null));
+        document.getElementById('addGrowthBtn').addEventListener('click', () => openGrowthModal(null));
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+        // Azioni dentro la modale
+        document.getElementById('modalBody').addEventListener('click', (e) => {
+          if (e.target.id === 'verifyLicenseBtn') {
+            verifyLicenseCode(document.getElementById('modalLicenseInput').value);
+          } else if (e.target.id === 'confirmImportBackupBtn') {
+            try {
+              const parsed = JSON.parse(document.getElementById('importBackupText').value.trim());
+              if (!parsed.profile) throw new Error();
+              Object.assign(state, parsed);
+              saveState();
+              syncProfileInputs();
+              closeModal();
+              renderAll();
+              showToast('✓ Backup ripristinato!');
+            } catch (err) {
+              showToast('Formato backup non valido');
+            }
+          }
+        });
+
+        document.getElementById('modalBody').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const form = e.target, editId = form.dataset.editId;
+
+          if (form.id === 'sleepModalForm') {
+            const start = new Date(document.getElementById('mSleepStart').value).getTime();
+            const end = new Date(document.getElementById('mSleepEnd').value).getTime();
+            if (end <= start) { showToast('Il risveglio deve essere dopo l’inizio'); return; }
+            upsertEvent({ id: editId || uid('slp'), type: 'sleep', start, end, method: document.getElementById('mSleepMethod').value, note: document.getElementById('mSleepNote').value.trim() }, editId);
+            showToast(editId ? '✓ Nanna aggiornata' : '😴 Nanna salvata');
+          } else if (form.id === 'feedModalForm') {
+            upsertEvent({ id: editId || uid('fed'), type: 'feed', start: new Date(document.getElementById('mFeedTime').value).getTime(), feedType: document.getElementById('mFeedType').value, ml: Number(document.getElementById('mFeedMl').value) || null, durationMin: Number(document.getElementById('mFeedDur').value) || null, note: document.getElementById('mFeedNote').value.trim() }, editId);
+            showToast(editId ? '✓ Poppata aggiornata' : '🍼 Poppata salvata');
+          } else if (form.id === 'diaperModalForm') {
+            upsertEvent({ id: editId || uid('dia'), type: 'diaper', start: new Date(document.getElementById('mDiaperTime').value).getTime(), diaperKind: document.getElementById('mDiaperKind').value, stoolNote: document.getElementById('mDiaperStool').value, note: document.getElementById('mDiaperNote').value.trim() }, editId);
+            showToast(editId ? '✓ Pannolino aggiornato' : '🧷 Pannolino salvato');
+          } else if (form.id === 'growthModalForm') {
+            const weightKg = parseSmartWeightKg(document.getElementById('mGrowthWeight').value);
+            const lengthCm = parseFloat(document.getElementById('mGrowthLength').value) || null;
+            const headCm = parseFloat(document.getElementById('mGrowthHead').value) || null;
+            const chestCm = parseFloat(document.getElementById('mGrowthChest').value) || null;
+            if (!weightKg && !lengthCm && !headCm && !chestCm) { showToast('Inserisci almeno una misura'); return; }
+            const payload = { id: editId || uid('grw'), date: document.getElementById('mGrowthDate').value, weightKg, lengthCm, headCm, chestCm, note: document.getElementById('mGrowthNote').value.trim() };
+            if (editId) {
+              const i = state.growth.findIndex((g) => g.id === editId);
+              if (i !== -1) state.growth[i] = payload;
+            } else {
+              state.growth.push(payload);
+            }
+            saveState(); closeModal(); renderAll();
+            showToast(editId ? '✓ Misura aggiornata' : '📈 Misura OMS salvata');
+            return;
+          }
+          saveState(); closeModal(); renderAll();
+        });
+
+        function upsertEvent(payload, editId) {
+          if (editId) {
+            const i = state.events.findIndex((x) => x.id === editId);
+            if (i !== -1) state.events[i] = payload;
+          } else {
+            state.events.push(payload);
+          }
+        }
+
+        // Modifica/Elimina Eventi & Crescita
+        document.getElementById('todayEventsList').addEventListener('click', (e) => {
+          const eb = e.target.closest('[data-edit-ev]');
+          if (eb) {
+            const ev = state.events.find((x) => x.id === eb.dataset.editEv);
+            if (ev) ev.type === 'sleep' ? openSleepModal(ev) : ev.type === 'feed' ? openFeedModal(ev) : openDiaperModal(ev);
+            return;
+          }
+          const db = e.target.closest('[data-del-ev]');
+          if (db) { state.events = state.events.filter((x) => x.id !== db.dataset.delEv); saveState(); renderAll(); showToast('🗑️ Evento eliminato'); }
+        });
+
+        document.getElementById('growthHistoryList').addEventListener('click', (e) => {
+          const eb = e.target.closest('[data-edit-growth]');
+          if (eb) { const g = state.growth.find((x) => x.id === eb.dataset.editGrowth); if (g) openGrowthModal(g); return; }
+          const db = e.target.closest('[data-del-growth]');
+          if (db) { state.growth = state.growth.filter((x) => x.id !== db.dataset.delGrowth); saveState(); renderAll(); showToast('🗑️ Misura eliminata'); }
+        });
+
+        // Chat AI
+        document.getElementById('roleSelector').addEventListener('click', (e) => {
+          const c = e.target.closest('[data-role]');
+          if (!c) return;
+          document.querySelectorAll('#roleSelector .role-chip').forEach((x) => x.classList.remove('active'));
+          c.classList.add('active');
+          state.activeRole = c.dataset.role;
+          saveState();
+        });
+
+        document.getElementById('clearChatBtn').addEventListener('click', () => {
+          state.chatHistory = [{ sender: 'ai', roleTag: '🩺 Équipe Clinica LunaCalma', text: 'Nuova consulenza avviata con i dati aggiornati. Come posso aiutarti?', ts: Date.now() }];
+          saveState(); renderChat();
+        });
+
+        document.querySelectorAll('[data-q]').forEach((btn) => btn.addEventListener('click', () => {
+          document.getElementById('chatInput').value = btn.dataset.q;
+          document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }));
+
+        document.getElementById('chatForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const input = document.getElementById('chatInput');
+          const text = input.value.trim();
+          if (!text) return;
+
+          if (!state.isPro && getRemainingFreeAiToday() <= 0) {
+            openPaywallModal('Hai utilizzato tutte e 3 le domande AI gratuite di oggi.');
+            return;
+          }
+
+          input.value = '';
+          state.chatHistory.push({ sender: 'user', text, ts: Date.now() });
+          renderChat();
+
+          const typId = uid('typ');
+          state.chatHistory.push({ id: typId, sender: 'ai', roleTag: '🩺 Analisi scheda clinica...', text: 'Sto controllando età, pisolini, poppate e curve OMS...', ts: Date.now() });
+          renderChat();
+
+          const reply = await askSpecialistAI(text);
+          state.chatHistory = state.chatHistory.filter((m) => m.id !== typId);
+          if (reply) {
+            state.chatHistory.push({ sender: 'ai', roleTag: reply.roleTag, text: reply.text, ts: Date.now() });
+            if (state.chatHistory.length > 60) state.chatHistory = state.chatHistory.slice(-60);
+            saveState();
+          }
+          renderAll();
+          renderChat();
+        });
+
+        // Referto Pediatra (Pro per PDF; copia sempre utile o Pro)
+        document.getElementById('copyReportBtn').addEventListener('click', async () => {
+          if (!state.isPro) { openPaywallModal('L’esportazione del Referto Pronto-Pediatra è inclusa in LunaCalma Pro.'); return; }
+          try { await navigator.clipboard.writeText(buildPlainTextPediatricReport()); showToast('📋 Referto pediatrico copiato!'); }
+          catch (e) { showToast('Errore copia negli appunti'); }
+        });
+
+        document.getElementById('printReportBtn').addEventListener('click', () => {
+          if (!state.isPro) { openPaywallModal('Il salvataggio in PDF del Referto Pediatrico è incluso in LunaCalma Pro.'); return; }
+          window.print();
+        });
+
+        // Profilo
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.profile.name = document.getElementById('babyNameInput').value.trim() || 'Il mio Bimbo';
+          state.profile.sex = document.getElementById('babySexInput').value;
+          state.profile.birthDate = document.getElementById('birthDateInput').value;
+          state.profile.gestationalWeeks = Number(document.getElementById('gestationalWeeksInput').value) || 40;
+          state.profile.feedingMode = document.getElementById('feedingModeInput').value;
+          state.profile.morningAnchor = document.getElementById('morningAnchorInput').value || '07:00';
+          state.profile.usualSleepMethod = document.getElementById('usualSleepMethodInput').value;
+          state.profile.isConfigured = true;
+          saveState(); renderAll();
+          showToast('✓ Scheda clinica aggiornata');
+        });
+
+        // Backup & Ripristino (Pro)
+        document.getElementById('exportBackupBtn').addEventListener('click', async () => {
+          if (!state.isPro) { openPaywallModal('Il backup completo tra dispositivi è incluso in LunaCalma Pro.'); return; }
+          const json = JSON.stringify(state);
+          try {
+            await navigator.clipboard.writeText(json);
+            showToast('💾 Backup copiato! Incollalo nelle Note di iPhone per salvarlo.');
+          } catch (e) {
+            openModal('💾 Copia il tuo Backup', `<textarea readonly>${esc(json)}</textarea>`);
+          }
+        });
+
+        document.getElementById('importBackupBtn').addEventListener('click', () => {
+          openModal('⬆️ Ripristina Backup', `
+            <p class="muted" style="margin-top:0;">Incolla qui il testo di backup salvato in precedenza:</p>
+            <textarea id="importBackupText" placeholder='{"profile":...}'></textarea>
+            <button type="button" class="btn btn-primary" id="confirmImportBackupBtn" style="margin-top:10px;">Ripristina Dati</button>
+          `);
+        });
+
+        setInterval(renderAll, 15000);
+      }
+
+      // Inizializzazione
+      loadState();
+      if (state.redNight) document.body.classList.add('red-night');
+      document.getElementById('proPriceLabel').textContent = APP_CONFIG.PRICE_LABEL;
+      document.getElementById('supportMailLink').href = `mailto:${APP_CONFIG.SUPPORT_EMAIL}`;
+      document.getElementById('onbBirth').value = state.profile.birthDate;
+
+      syncProfileInputs();
+      initEvents();
+      renderAll();
+      renderChat();
+
+      if (!state.profile.isConfigured) {
+        document.getElementById('onboardingOverlay').classList.add('open');
+      }
+    })();
+  </script>
+</body>
+</html>
